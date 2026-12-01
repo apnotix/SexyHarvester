@@ -61,7 +61,7 @@ local STRINGS = {
 
     bgQuest         = { de = "Quest-Look (dunkelbraun)",   en = "Quest look (dark brown)" },
     edgeQuest       = { de = "Quest-Look (Gold)",          en = "Quest look (gold)" },
-    fontQuest       = { de = "Marcellus + Inter",          en = "Marcellus + Inter" },
+    fontQuest       = { de = "Morpheus + Inter",           en = "Morpheus + Inter" },
 
     groupHerb       = { de = "Kräuter",                    en = "Herbs" },
     groupOre        = { de = "Erz",                        en = "Ore" },
@@ -70,10 +70,11 @@ local STRINGS = {
     groupOther      = { de = "Sonstiges",                  en = "Other" },
     session         = { de = "Session",                    en = "Session" },
     resetButton     = { de = "Session zurücksetzen",       en = "Reset session" },
-    sectionView     = { de = "Anzeige",                    en = "Display" },
-    sectionLook     = { de = "Aussehen",                   en = "Look" },
-    sectionText     = { de = "Schrift",                    en = "Text" },
-    sectionSize     = { de = "Größe und Fläche",           en = "Size and surface" },
+    sectionView     = { de = "Inhalt",                     en = "Content" },
+    sectionLook     = { de = "Darstellung",                en = "Look" },
+    sectionText     = { de = "Schrift",                    en = "Font" },
+    sectionSize     = { de = "Größe und Abstände",         en = "Size and spacing" },
+    sectionColors   = { de = "Farben und Rahmen",          en = "Colors and borders" },
     iconSize        = { de = "Icon-Größe",                 en = "Icon Size" },
     rowHeight       = { de = "Zeilenhöhe",                 en = "Row Height" },
     windowOpacity   = { de = "Deckkraft des Fensters",     en = "Window Opacity" },
@@ -260,6 +261,7 @@ local FRAME_PADDING = 8
 local HEADER_HEIGHT = 30     -- Rahmen oben plus Titelband
 local GROUP_ROW_H = 28       -- Item-Zeile mit Namen
 local GROUP_HEADER_H = 22    -- Gruppenzeile (Beruf)
+local GROUP_HEADER_GAP = 4   -- Abstand zwischen Gruppenzeile (Etikett) und ihren Items
 local SLOT_ICON = 28         -- Icon in der Ansicht "Als Reihe"
 local FOOTER_H = 46          -- Fußleiste mit Reset-Knopf (nur "Mit Namen")
 local PILL_MIN = 34          -- Mindestbreite des Session-Etiketts
@@ -320,10 +322,47 @@ local BORDER_STYLES = EDGE_STYLES
 local DEFAULT_BORDER = #EDGE_STYLES    -- Fensterrahmen: Quest-Look
 local DEFAULT_ICON_BORDER = 3          -- Icon-Rahmen: dünn, hell
 
+-- Gemeinsamer Stil von SexyEditMode (Haken "Gemeinsamen Stil nutzen"): dann gelten Schrift, Schriftgröße, Fensterrahmen,
+-- Icon-Rahmen, Hintergrundfarbe und Deckkraft von dort statt der eigenen Einstellungen (die bleiben gespeichert)
+local function Shared()
+    return SEM.StyleOn and SEM:StyleOn("SexyHarvester") and SEM:GetStyle() or nil
+end
+
+-- Fensterrahmen im Format von EDGE_STYLES
+local function FrameEdge()
+    local s = Shared()
+    if not s then return BORDER_STYLES[borderIndex] or BORDER_STYLES[1] end
+    local bc = s.borderColor
+    if s.border == "none" then return { id = "none" } end
+    -- Tooltip-Rand und Rahmen aus LibSharedMedia: als Backdrop (nur der Rand, die Fläche zeichnet "background")
+    if s.border == "tooltip" or s.border == "lsm" then
+        local i = s.inset
+        return { id = "quest", r = bc[1], g = bc[2], b = bc[3], a = bc[4], inset = i,
+            backdrop = { edgeFile = s.edgeFile, edgeSize = s.edgeSize, insets = { left = i, right = i, top = i, bottom = i } } }
+    end
+    return { id = "line", r = bc[1], g = bc[2], b = bc[3], a = bc[4], thickness = s.border == "thick" and 2 or 1 }
+end
+
+-- Icon-Rahmen im Format von EDGE_STYLES
+local function IconEdge()
+    local s = Shared()
+    if not s then return EDGE_STYLES[iconBorderIndex] or EDGE_STYLES[1] end
+    local i = s.icon
+    if i.size == 0 then return { id = "none" } end
+    return { id = "shared", r = i.r, g = i.g, b = i.b, a = i.a, thickness = i.size }
+end
+
 -- Setzt den per backgroundIndex gewählten Hintergrund (siehe BACKGROUND_STYLES).
 -- Bei "texture" wird die echte Bild-Textur verwendet, sonst die eingefärbte
 -- WHITE8x8-Fläche.
 local function ApplyBackground()
+    local shared = Shared()
+    if shared then
+        background:SetTexture(shared.bgFile or "Interface\\Buttons\\WHITE8x8")
+        background:SetVertexColor(shared.bg[1], shared.bg[2], shared.bg[3], shared.opacity)
+        background:Show()
+        return
+    end
     local style = BACKGROUND_STYLES[backgroundIndex] or BACKGROUND_STYLES[1]
     if style.id == "none" then
         background:Hide()
@@ -351,13 +390,13 @@ local QUEST_BACKDROP = {
 
 -- Setzt den per borderIndex gewählten Fensterrahmen-Stil (siehe BORDER_STYLES).
 local function ApplyFrameBorder()
-    local style = BORDER_STYLES[borderIndex] or BORDER_STYLES[1]
+    local style = FrameEdge()
     local quest = style.id == "quest" and frame.SetBackdrop ~= nil
-    inset = quest and 3 or 2
+    inset = quest and (style.inset or 3) or 2
 
     if frame.SetBackdrop then
         if quest then
-            frame:SetBackdrop(QUEST_BACKDROP)
+            frame:SetBackdrop(style.backdrop or QUEST_BACKDROP)
             frame:SetBackdropBorderColor(style.r, style.g, style.b, style.a)
         else
             frame:SetBackdrop(nil)
@@ -367,8 +406,8 @@ local function ApplyFrameBorder()
     -- Fläche unter dem runden Tooltip-Rand einrücken, sonst ragen ihre Ecken heraus
     background:ClearAllPoints()
     if quest then
-        background:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, -3)
-        background:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -3, 3)
+        background:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -inset)
+        background:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, inset)
     else
         background:SetAllPoints(frame)
     end
@@ -406,7 +445,7 @@ end
 -- (siehe EDGE_STYLES). Technik: eine eingefärbte Fläche knapp hinter dem Icon,
 -- die als Rahmen um das Icon herum sichtbar bleibt.
 local function ApplyIconBorderStyle(row)
-    local style = EDGE_STYLES[iconBorderIndex] or EDGE_STYLES[1]
+    local style = IconEdge()
     if style.id == "none" then
         row.iconBorder:Hide()
         return
@@ -426,8 +465,8 @@ local FONTS = {
     { label = L("fontMorpheus"), path = "Fonts\\MORPHEUS.TTF" },
     { label = L("fontNimrod"),   path = "Fonts\\NIM_____.TTF" },
 }
--- Neuer Standard: Marcellus für den Titel, Inter für den übrigen Text (SIL OFL, siehe
--- media/fonts). Russische, koreanische und chinesische Clients brauchen andere Zeichen
+-- Neuer Standard: Morpheus (Spielschrift) für den Titel, Inter für den übrigen Text (SIL OFL,
+-- siehe media/fonts). Russische, koreanische und chinesische Clients brauchen andere Zeichen
 -- und behalten die Spielschrift.
 do
     local loc = GetLocale()
@@ -436,12 +475,22 @@ do
     FONTS[#FONTS + 1] = {
         label = L("fontQuest"),
         path = plain and "Fonts\\FRIZQT__.TTF" or (dir .. "Inter.ttf"),
-        titlePath = plain and "Fonts\\FRIZQT__.TTF" or (dir .. "Marcellus-Regular.ttf"),
+        titlePath = plain and "Fonts\\FRIZQT__.TTF" or "Fonts\\MORPHEUS.TTF",
     }
 end
 local DEFAULT_FONT = #FONTS
 local fontIndex = DEFAULT_FONT
 local fontSize = 11 -- Standardgröße von GameFontNormalSmall/NumberFontNormalSmall
+
+-- Schrift und Größe: eigene Wahl oder gemeinsamer Stil (Schriftarten und Titelgröße 14 plus dessen Unterschied für Überschriften;
+-- die Größe des Inhalts bleibt die eigene). font.titleSize fehlt bei der eigenen Wahl: dann gilt Inhalt + 3.
+local function CurrentFont()
+    local s = Shared()
+    if s then
+        return { path = s.textFont, titlePath = s.titleFont, titleSize = 14 + (s.titleDelta or 0) }, fontSize
+    end
+    return FONTS[fontIndex] or FONTS[1], fontSize
+end
 
 -- Titelband (Quest-Look) mit Titel links und Badge rechts
 local band = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -545,9 +594,9 @@ local headerPool = {}
 -- nur Pfad und Größe werden überschrieben. Der Titel nutzt, falls vorhanden, die
 -- Titelschrift (Marcellus).
 local function ApplyFont(row)
-    local font = FONTS[fontIndex] or FONTS[1]
+    local font, fontSize = CurrentFont()
     local _, _, titleFlags = title:GetFont()
-    title:SetFont(font.titlePath or font.path, fontSize + 3, titleFlags)
+    title:SetFont(font.titlePath or font.path, font.titleSize or fontSize + 3, titleFlags)
     local _, _, badgeFlags = badgeText:GetFont()
     badgeText:SetFont(font.path, fontSize, badgeFlags)
     if resetButton then
@@ -854,7 +903,7 @@ local function RenderRows()
                 h.sum:ClearAllPoints()
                 h.sum:SetPoint("RIGHT", h, "RIGHT", -(hideCount and 8 or countRight), 0)
                 h.sum:SetJustifyH("RIGHT")
-                elements[#elements + 1] = { h, GROUP_HEADER_H }
+                elements[#elements + 1] = { h, GROUP_HEADER_H + GROUP_HEADER_GAP }   -- die Zeile bleibt 22 hoch, darunter frei
             end
             local row = rowPool[i]
             row:SetHeight(GROUP_ROW_H)
@@ -1116,24 +1165,29 @@ end
 -- Zustand für die Vorschau im Einstellungsfenster (Samples.lua zeichnet ein eigenes Fenster damit)
 _G.SexyHarvesterAPI = {
     Sample = function()
+        local font, size = CurrentFont()
+        local s = Shared()
         return {
             L = L, TONES = TONES, GROUP_ORDER = GROUP_ORDER, GROUP_TONE = GROUP_TONE, GROUP_LABEL = GROUP_LABEL,
             preview = PreviewEntries(),
             layout = LIST_LAYOUTS[listLayoutIndex] or LIST_LAYOUTS[1],
             growth = GROWTH_STYLES[growthDirectionIndex] or GROWTH_STYLES[1],
             pos = COUNT_POSITIONS[countPositionIndex] or COUNT_POSITIONS[1],
-            iconBorder = EDGE_STYLES[iconBorderIndex] or EDGE_STYLES[1],
-            font = FONTS[fontIndex] or FONTS[1], fontSize = fontSize,
+            iconBorder = IconEdge(),
+            font = font, fontSize = size,
+            bg = s and s.bg or { 0.08, 0.065, 0.05 }, edge = s and s.borderColor or { 0.42, 0.34, 0.15, 1 },
             hideTitle = hideTitle, hideCount = hideCount, hideGained = hideGained,
-            iconSize = ICON_SIZE, slotIcon = SLOT_ICON, rowHeight = ROW_HEIGHT, groupRowH = GROUP_ROW_H, opacity = opt.opacity or 0.96,
+            iconSize = ICON_SIZE, slotIcon = SLOT_ICON, rowHeight = ROW_HEIGHT, groupRowH = GROUP_ROW_H, opacity = s and s.opacity or opt.opacity or 0.96,
             cards = opt.cards ~= false, total = opt.total ~= false, sums = opt.sums ~= false, reset = opt.reset ~= false,
         }
     end,
 }
 
 local function BuildSettings()
-    return {
-        -- alle Einstellungen verändern die Vorschau: eine Gruppe, in Abschnitte geteilt
+    local shared = SEM.StyleHidden and SEM:StyleHidden("SexyHarvester") or nil
+    local specs = {
+        -- alle Einstellungen verändern die Vorschau: eine Gruppe "Darstellung", nach dem Schema aller Sexy-Addons in Abschnitte
+        -- geteilt (Inhalt, Größe und Abstände, Schrift, Farben und Rahmen)
         { type = "header", name = L("sectionLook"), id = "look" },
         { type = "divider", name = L("sectionView") },
         { type = "select", name = L("listLayout"), options = StyleOptions(LIST_LAYOUTS),
@@ -1146,6 +1200,8 @@ local function BuildSettings()
             set = function(v) SetOpt("total", v and true or false) end },
         { type = "check", name = L("hideCount"), get = function() return hideCount end,
             set = function(v) SetHidden("hideCount", v) end },
+        { type = "select", name = L("countPosition"), options = StyleOptions(COUNT_POSITIONS),
+            get = function() return countPositionIndex end, set = SetCountPositionIndex },
         { type = "check", name = L("hideGained"), get = function() return hideGained end,
             set = function(v) SetHidden("hideGained", v) end },
         { type = "check", name = L("groupSums"), get = function() return opt.sums ~= false end,
@@ -1157,22 +1213,26 @@ local function BuildSettings()
             get = function() return opt.iconSize or 22 end, set = function(v) SetOpt("iconSize", v) end },
         { type = "slider", name = L("rowHeight"), min = 24, max = 48, step = 1,
             get = function() return opt.rowHeight or 30 end, set = function(v) SetOpt("rowHeight", v) end },
-        { type = "slider", name = L("windowOpacity"), min = 30, max = 100, step = 2,
+        { type = "divider", name = L("sectionText") },
+        { type = "select", name = L("font"), options = StyleOptions(FONTS, true), hidden = shared,
+            get = function() return fontIndex end, set = SetFontIndex },
+        { type = "slider", name = L("fontSize"), min = 8, max = 24, step = 1,
+            get = function() return fontSize end, set = SetFontSize },
+        { type = "divider", name = L("sectionColors") },
+        { type = "slider", name = L("windowOpacity"), min = 30, max = 100, step = 2, hidden = shared,
             get = function() return math.floor((opt.opacity or 0.96) * 100 + 0.5) end,
             set = function(v) SetOpt("opacity", v / 100) end,
             format = function(v) return v .. " %" end },
         { type = "check", name = L("rowCards"), get = function() return opt.cards ~= false end,
             set = function(v) SetOpt("cards", v and true or false) end },
-        { type = "select", name = L("iconBorder"), options = StyleOptions(EDGE_STYLES),
+        { type = "select", name = L("iconBorder"), options = StyleOptions(EDGE_STYLES), hidden = shared,
             get = function() return iconBorderIndex end, set = SetIconBorderIndex },
-        { type = "select", name = L("countPosition"), options = StyleOptions(COUNT_POSITIONS),
-            get = function() return countPositionIndex end, set = SetCountPositionIndex },
-        { type = "divider", name = L("sectionText") },
-        { type = "select", name = L("font"), options = StyleOptions(FONTS, true),
-            get = function() return fontIndex end, set = SetFontIndex },
-        { type = "slider", name = L("fontSize"), min = 8, max = 24, step = 1,
-            get = function() return fontSize end, set = SetFontSize },
     }
+    -- Haken "Gemeinsamen Stil nutzen" (SexyEditMode) direkt unter der Überschrift
+    if SEM.StyleSpecs then
+        for i, spec in ipairs(SEM:StyleSpecs("SexyHarvester")) do table.insert(specs, 1 + i, spec) end
+    end
+    return specs
 end
 
 local eventFrame = CreateFrame("Frame")
@@ -1217,6 +1277,18 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
             -- Fenster im Edit Mode verschiebbar machen; Position, Größe und Sichtbarkeit speichert
             -- die Bibliothek in SexyHarvesterDB.editMode. Im Edit Mode zeigt das Fenster Beispiele.
             if SEM.RegisterAddon then SEM:RegisterAddon("SexyHarvester", { title = "SexyHarvester" }) end
+            if SEM.RegisterStyleUser then
+                SEM:RegisterStyleUser("SexyHarvester", { title = "SexyHarvester", apply = function()
+                    ApplyOptions()
+                    ApplyFrameBorder()
+                    ApplyFont()
+                    for _, row in ipairs(rowPool) do
+                        ApplyIconBorderStyle(row)
+                        ApplyFont(row)
+                    end
+                    RenderRows()
+                end })
+            end
             if SEM.RegisterProfile then
                 SEM:RegisterProfile("SexyHarvester", { db = function() return SexyHarvesterDB end, keys = { "style", "editMode", "minimap" } })
             end

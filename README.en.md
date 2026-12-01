@@ -35,7 +35,7 @@ The **Icon layout** option switches between them:
 - 📚 **With names and profession groups:** group rows for Herbs, Ore, Leather and Cloth with a total, then icon, name, count and session label, plus the "Reset session" button.
 
 ### 🎨 Look
-Dark brown surface, gold frame, title band with a badge, card rows with dividers and the `+N` as a green label, matching **SexyLoot** and **SexyQuestHelper**. Fonts: **Marcellus** for the title, **Inter** for text. Background and window frame are fixed, the font can still be changed.
+Dark brown surface, gold frame, title band with a badge, card rows with dividers and the `+N` as a green label, matching **SexyLoot** and **SexyQuestHelper**. Fonts: **Morpheus** (game font) for the title, **Inter** for text. Background and window frame are fixed, the font can still be changed.
 
 ---
 
@@ -53,7 +53,7 @@ Dark brown surface, gold frame, title band with a badge, card rows with dividers
 | 🔢 Count position | On the icon (center, four corners) or outside it (right, left, above, below), in the Compact view |
 | 👁️ Hide | Title, count or session counter individually |
 | 🖼️ Icon border | List for the border around the icons |
-| 🔤 Font and size | Marcellus + Inter or a game font, size 8 to 24 |
+| 🔤 Font and size | Morpheus + Inter or a game font, size 8 to 24 |
 
 Background and window frame are fixed (quest look) and cannot be changed.
 
@@ -64,6 +64,11 @@ German and English. German clients show German, every other client shows English
 
 ## 🔤 Fonts
 Marcellus and Inter live in `media/fonts` (SIL Open Font License, license texts next to them). On Russian, Korean and Chinese clients SexyHarvester uses the game font.
+
+---
+
+## 🎨 Shared style
+With the tick **"Use the shared style (SexyEditMode)"** at the top of the look settings, fonts, title size, window border, icon border, background and opacity come from SexyEditMode (/sem › SexyEditMode › Shared style). The font size of the content stays your own. The own options for the rest are hidden then and apply again once the tick is off.
 
 ---
 

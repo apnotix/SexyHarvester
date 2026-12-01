@@ -5,6 +5,14 @@ if not (SEM and SEM.RegisterNews) then return end
 
 SEM:RegisterNews("SexyHarvester", {
 	color = { 0.43, 0.94, 0.54 },
+	{ v = "1.0.8",
+		{ "Einstellungen geordnet", "Die Darstellung ist wie in allen Sexy-Addons geordnet: Inhalt, Größe und Abstände, Schrift, Farben und Rahmen. In der Vorschau leuchtet beim Überfahren einer Einstellung alles auf, was sie betrifft.",
+		  "Settings ordered", "The look is ordered like in all Sexy addons: content, size and spacing, font, colors and borders. In the preview everything a setting affects lights up when you hover it." },
+		{ "Etwas Luft", "In der Ansicht „Mit Namen“ ist zwischen dem Kategorie-Etikett und den Items darunter jetzt ein kleiner Abstand.",
+		  "Some room", "In the view \"With names\" there is now a small gap between the category label and the items below it." },
+		{ "Gemeinsamer Stil", "Neuer Haken „Gemeinsamen Stil nutzen“: Schrift, Schriftgröße, Rahmen, Icon-Rahmen und Hintergrund kommen dann aus SexyEditMode (/sem › SexyEditMode › Gemeinsamer Stil), die eigenen Optionen dafür sind ausgeblendet.",
+		  "Shared style", "New tick \"Use the shared style\": font, font size, border, icon border and background then come from SexyEditMode (/sem › SexyEditMode › Shared style), the own options for these are hidden." },
+	},
 	{ v = "1.0.7",
 		{ "Sitzung", "Der Sitzungszähler übersteht /reload: die bisher gesammelten Mengen bleiben erhalten. Bei einem neuen Login oder Charakterwechsel beginnt eine neue Sitzung.",
 		  "Session", "The session counter survives /reload: the amounts gathered so far stay. A new login or a character switch starts a new session." },

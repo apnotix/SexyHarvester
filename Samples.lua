@@ -9,6 +9,7 @@ SexyHarvesterSamples = S
 
 local ROW_HEIGHT, ICON_SIZE, FRAME_PADDING, HEADER_HEIGHT = 30, 22, 8, 30
 local GROUP_ROW_H, GROUP_HEADER_H, SLOT_ICON, FOOTER_H, PILL_MIN = 28, 22, 28, 46, 34
+local GROUP_HEADER_GAP = 4   -- wie im Fenster: frei zwischen Gruppenzeile und ihren Items
 local INSET = 3   -- Quest-Look: Tooltip-Rand
 local STEP, CYCLE = 2.4, 24   -- Sekunden bis zur nächsten Aufnahme, dann beginnt der Ablauf von vorn
 
@@ -194,10 +195,12 @@ function S.harvester(host, c)
 	local fpath = st.font.path
 
 	-- Titel, Schrift
-	Font(w.title, st.font.titlePath or fpath, st.fontSize + 3)
+	Font(w.title, st.font.titlePath or fpath, st.font.titleSize or st.fontSize + 3)
 	Font(w.badgeText, fpath, st.fontSize)
 	Font(w.reset.text, fpath, st.fontSize)
-	w.bg:SetColorTexture(0.08, 0.065, 0.05, st.opacity)
+	local bg, edge = st.bg or { 0.08, 0.065, 0.05 }, st.edge or { 0.42, 0.34, 0.15, 1 }
+	w.bg:SetColorTexture(bg[1], bg[2], bg[3], st.opacity)
+	if w.SetBackdropBorderColor then w:SetBackdropBorderColor(edge[1], edge[2], edge[3], edge[4] or 1) end
 	w.title:SetText(L("title"))
 	w.reset.text:SetText(L("resetButton"))
 	w.title:SetShown(not st.hideTitle)
@@ -360,7 +363,7 @@ function S.harvester(host, c)
 				h.sum:SetShown(st.sums)
 				h.sum:ClearAllPoints()
 				h.sum:SetPoint("RIGHT", h, "RIGHT", -(st.hideCount and 8 or countRight), 0)
-				elements[#elements + 1] = { h, GROUP_HEADER_H }
+				elements[#elements + 1] = { h, GROUP_HEADER_H + GROUP_HEADER_GAP }
 			end
 			local r = w.rows[i]
 			r:SetHeight(GROUP_ROW_H)
@@ -411,17 +414,18 @@ function S.harvester(host, c)
 		{ name = L("title"), x = 0, y = 0, w = width, h = height, jump = "_pos" },
 		{ name = L("windowOpacity"), x = 0, y = 0, w = 4, h = height, jump = L("windowOpacity") },
 		{ name = L("windowOpacity"), x = width - 4, y = 0, w = 4, h = height, jump = L("windowOpacity") },
-		{ name = L("listLayout"), x = 0, y = top, w = width, h = math.max(8, height - top), jump = L("listLayout") },
-		{ name = L("hideTitle"), x = 0, y = 0, w = width, h = top, jump = L("hideTitle") },
+		{ name = L("listLayout"), x = 0, y = top, w = width, h = math.max(8, height - top), jump = L("listLayout"), also = { L("growthDirection"), L("groupSums"), L("showReset") } },   -- Summen und Reset-Knopf gibt es nur in "Mit Namen"
+		{ name = L("hideTitle"), x = 0, y = 0, w = width, h = top, jump = L("hideTitle"), also = { L("font"), L("fontSize") } },
 	}
-	local function Add(name, jump, x, y, rw, rh)
-		if x then parts[#parts + 1] = { name = name, x = x, y = y, w = rw, h = rh, jump = jump } end
+	-- also: weitere Einstellungen, für die der Teil beim Überfahren im Einstellungsfenster mitleuchtet
+	local function Add(name, jump, x, y, rw, rh, also)
+		if x then parts[#parts + 1] = { name = name, x = x, y = y, w = rw, h = rh, jump = jump, also = also } end
 	end
 	local failed = false
 
 	if w.badgeBg:IsShown() then
 		local bx, by, bw, bh = Measure(w, w.badgeBg)
-		Add(L("showTotal"), L("showTotal"), bx, by, bw, bh)
+		Add(L("showTotal"), L("showTotal"), bx, by, bw, bh, { L("font"), L("fontSize") })
 	end
 
 	-- Karten (Zeilenhöhe), dann Icon-Rahmen und Icon, Anzahl, Session-Etikett
@@ -431,7 +435,7 @@ function S.harvester(host, c)
 		if rx then
 			if not horizontal then
 				Add(L("rowHeight"), L("rowHeight"), rx, ry, rw, rh)
-				Add(L("rowCards"), L("rowCards"), rx, ry - 2, rw, 5)
+				Add(L("rowCards"), L("rowCards"), rx, ry - 2, rw, 5, { L("windowOpacity") })
 			end
 		else
 			failed = true
@@ -445,10 +449,16 @@ function S.harvester(host, c)
 		end
 		if not st.hideCount then
 			local cx, cy, cw, ch = Measure(w, r.count)
-			Add(L("countPosition"), L("countPosition"), cx and cx - 2, cy and cy - 2, cw and cw + 4, ch and ch + 4)
+			Add(L("countPosition"), L("countPosition"), cx and cx - 2, cy and cy - 2, cw and cw + 4, ch and ch + 4,
+				{ L("hideCount"), L("font"), L("fontSize") })
 		end
 		local gx, gy, gw, gh = Measure(w, r.gainedBg)
-		Add(L("hideGained"), L("hideGained"), gx, gy, gw, gh)
+		Add(L("hideGained"), L("hideGained"), gx, gy, gw, gh, { L("font"), L("fontSize") })
+		-- Name (nur in der Ansicht "Mit Namen" sichtbar)
+		if r.name:IsShown() and (r.name:GetText() or "") ~= "" then
+			local nx, ny, nw, nh = Measure(w, r.name)
+			Add(L("fontSize"), L("fontSize"), nx, ny, nw, nh, { L("font") })
+		end
 	end
 
 	-- Gruppen: Summen; Reset-Knopf
@@ -456,7 +466,7 @@ function S.harvester(host, c)
 		for _, h in ipairs(w.headers) do
 			if h:IsShown() and h.sum:IsShown() then
 				local sx, sy, sw, sh = Measure(w, h.sum)
-				Add(L("groupSums"), L("groupSums"), sx and sx - 2, sy and sy - 2, sw and sw + 4, sh and sh + 4)
+				Add(L("groupSums"), L("groupSums"), sx and sx - 2, sy and sy - 2, sw and sw + 4, sh and sh + 4, { L("font"), L("fontSize") })
 			end
 		end
 		local bx, by, bw, bh = Measure(w, w.reset)

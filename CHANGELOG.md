@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.8
+
+- Settings ordered like in all Sexy addons: "Look" with the sections Content, Size and spacing, Font, Colors and borders (opacity, cards and icon border moved there, the count position next to "Hide count"). In the preview, parts now also light up for the other settings they belong to (count: count position, hide count, font, font size; growth direction on the list; name and title for the font), and the item name in the view "With names" is a part of its own.
+- Shared style: the font size is no longer taken from it; "Font size" stays the own setting (visible with the shared style too). The style still sets the fonts and the size of the title.
+- View "With names": 4 px free space between the category label (group row) and its items, in the window and in the preview.
+- The default font "Morpheus + Inter" (before "Marcellus + Inter") uses the game font Morpheus for the title, like all Sexy windows.
+- Shared style (SexyEditMode): new tick "Use the shared style (SexyEditMode)" at the top of the look settings. While it is on, font, font size, window border (gold edge, lines, none or a LibSharedMedia border), icon border, background texture and color and opacity come from the page "Shared style" in SexyEditMode, also in the preview; the own settings for font, font size, icon border and opacity are hidden (they stay saved).
+
 ## 1.0.7
 
 - The session counter survives /reload: the amounts gathered so far come back after a reload (same character, within ten minutes). A new login or a character switch starts a new session; "Reset session" still clears it.

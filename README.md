@@ -35,7 +35,7 @@ Die Option **Icon-Layout** schaltet um:
 - 📚 **Mit Namen und Berufsgruppen:** Gruppenzeilen für Kräuter, Erz, Leder und Stoff mit Summe, darunter Icon, Name, Anzahl und Session-Etikett, dazu der Knopf „Session zurücksetzen“.
 
 ### 🎨 Look
-Dunkelbraune Fläche, Goldrand, Titelband mit Badge, Karten mit Trennlinien und das `+N` als grünes Etikett, passend zu **SexyLoot** und **SexyQuestHelper**. Schrift: **Marcellus** für den Titel, **Inter** für den Text. Hintergrund und Fensterrahmen sind fest, die Schrift lässt sich wechseln.
+Dunkelbraune Fläche, Goldrand, Titelband mit Badge, Karten mit Trennlinien und das `+N` als grünes Etikett, passend zu **SexyLoot** und **SexyQuestHelper**. Schrift: **Morpheus** (Spielschrift) für den Titel, **Inter** für den Text. Hintergrund und Fensterrahmen sind fest, die Schrift lässt sich wechseln.
 
 ---
 
@@ -53,7 +53,7 @@ Dunkelbraune Fläche, Goldrand, Titelband mit Badge, Karten mit Trennlinien und 
 | 🔢 Anzahl-Position | Auf dem Icon (Mitte, vier Ecken) oder außerhalb (rechts, links, oben, unten), in der Ansicht „Kompakt“ |
 | 👁️ Ausblenden | Titel, Menge oder Session-Zähler einzeln aus |
 | 🖼️ Icon-Rahmen | Auswahlliste für den Rahmen um die Icons |
-| 🔤 Schriftart und Größe | Marcellus + Inter oder eine Spielschrift, Größe 8 bis 24 |
+| 🔤 Schriftart und Größe | Morpheus + Inter oder eine Spielschrift, Größe 8 bis 24 |
 
 Hintergrund und Fensterrahmen sind fest (Quest-Look) und lassen sich nicht einstellen.
 
@@ -64,6 +64,11 @@ Deutsch und Englisch. Deutsche Clients zeigen Deutsch, alle anderen Englisch.
 
 ## 🔤 Schriften
 Marcellus und Inter liegen in `media/fonts` (SIL Open Font License, Lizenztexte daneben). Auf russischen, koreanischen und chinesischen Clients nutzt SexyHarvester die Spielschrift.
+
+---
+
+## 🎨 Gemeinsamer Stil
+Mit dem Haken **„Gemeinsamen Stil nutzen (SexyEditMode)“** oben in der Darstellung kommen Schriften, Titelgröße, Fensterrahmen, Icon-Rahmen, Hintergrund und Deckkraft aus SexyEditMode (/sem › SexyEditMode › Gemeinsamer Stil). Die Schriftgröße des Inhalts bleibt die eigene. Die eigenen Optionen für den Rest sind dann ausgeblendet und gelten wieder, sobald der Haken aus ist.
 
 ---
 
