@@ -67,6 +67,16 @@ local STRINGS = {
     groupOre        = { de = "Erz",                        en = "Ore" },
     groupLeather    = { de = "Leder",                      en = "Leather" },
     groupCloth      = { de = "Stoff",                      en = "Cloth" },
+    groupCooking    = { de = "Kochen & Fisch",             en = "Cooking & Fish" },
+    groupEnchant    = { de = "Verzauberkunst",             en = "Enchanting" },
+    general         = { de = "Allgemein",                  en = "General" },
+    windowPage      = { de = "Fenster",                    en = "Window" },
+    perRow          = { de = "Icons pro Zeile (Kompakt)",   en = "Icons per row (Compact)" },
+    windowWidth     = { de = "Breite des Fensters (mindestens)", en = "Window width (minimum)" },
+    anchorH         = { de = "Anker horizontal (Fenster wächst nach …)", en = "Horizontal anchor (window grows …)" },
+    anchorLeft      = { de = "Links verankert: wächst nach rechts", en = "Left anchored: grows right" },
+    anchorRight     = { de = "Rechts verankert: wächst nach links", en = "Right anchored: grows left" },
+    sectionGroups   = { de = "Kategorien",                en = "Categories" },
     groupOther      = { de = "Sonstiges",                  en = "Other" },
     session         = { de = "Session",                    en = "Session" },
     resetButton     = { de = "Session zurücksetzen",       en = "Reset session" },
@@ -82,9 +92,24 @@ local STRINGS = {
     showTotal       = { de = "Summe im Titel zeigen",      en = "Show Total in Title" },
     groupSums       = { de = "Summen der Gruppen zeigen",  en = "Show Group Totals" },
     showReset       = { de = "Reset-Knopf zeigen",         en = "Show Reset Button" },
+    itemArg         = { de = "Link, ID oder Name",         en = "link, ID or name" },
+    itemUnknown     = { de = "Gegenstand %s ist (noch) nicht im Client-Cache.", en = "Item %s is not in the client cache (yet)." },
+    helpItem        = { de = "/sh item <Link|ID|Name> - Klasse, Unterklasse und Untertyp eines Gegenstands zeigen", en = "/sh item <link|ID|name> - show class, subclass and subtype of an item" },
     previewHerb     = { de = "Friedensblume",              en = "Peacebloom" },
     previewOre      = { de = "Kupfererz",                  en = "Copper Ore" },
     previewLeather  = { de = "Leichtes Leder",             en = "Light Leather" },
+    setupTitle      = { de = "Willkommen bei SexyHarvester", en = "Welcome to SexyHarvester" },
+    setupIntro      = { de = "Wähle, welche Rohstoffe gezählt werden und wie die Liste aussieht. Jede Kachel zeigt, wie die Liste aussieht. Alles lässt sich später im Einstellungsfenster (/sem) ändern.",
+                        en = "Choose which materials are counted and how the list looks. Each tile shows what the list looks like. You can change everything later in the settings window (/sem)." },
+    setupHerb       = { de = "Peacebloom, Silberblatt, ...", en = "Peacebloom, Silverleaf, ..." },
+    setupOre        = { de = "Kupfer, Zinn, Eisen, ...",   en = "Copper, tin, iron, ..." },
+    setupLeather    = { de = "Leder und Häute",            en = "Leather and hides" },
+    setupCloth      = { de = "Leinen, Wolle, Seide, ...",  en = "Linen, wool, silk, ..." },
+    setupCooking    = { de = "Fleisch, Fisch, Zutaten",    en = "Meat, fish, ingredients" },
+    setupEnchant    = { de = "Staub, Essenzen, Splitter",  en = "Dusts, essences, shards" },
+    setupLayoutHint1 = { de = "Icon-Raster mit Zeilenumbruch",  en = "Icon grid that wraps" },
+    setupLayoutHint2 = { de = "Icons nebeneinander",       en = "Icons side by side" },
+    setupLayoutHint3 = { de = "Mit Namen, nach Beruf sortiert", en = "With names, sorted by profession" },
 
     growthDown      = { de = "Nach unten",                  en = "Downward" },
     growthUp        = { de = "Nach oben",                   en = "Upward" },
@@ -192,25 +217,50 @@ for group, names in pairs(SUBTYPES_BY_GROUP) do
         GROUP_BY_SUBTYPE[name] = group
     end
 end
-local GROUP_ORDER = { herb = 1, ore = 2, leather = 3, cloth = 4, other = 5 }
-local GROUP_TONE = { herb = "ok", ore = "they", leather = "warn", cloth = "grey", other = "grey" }
-local GROUP_LABEL = { herb = "groupHerb", ore = "groupOre", leather = "groupLeather", cloth = "groupCloth", other = "groupOther" }
+local GROUP_ORDER = { herb = 1, ore = 2, leather = 3, cloth = 4, cooking = 5, enchant = 6, other = 7 }
+local GROUP_TONE = { herb = "ok", ore = "they", leather = "warn", cloth = "grey", cooking = "warn", enchant = "they", other = "grey" }
+local GROUP_LABEL = { herb = "groupHerb", ore = "groupOre", leather = "groupLeather", cloth = "groupCloth", cooking = "groupCooking", enchant = "groupEnchant", other = "groupOther" }
+
+-- Köche (Fleisch, Fisch und andere Zutaten) und Verzauberkunst erkennt die Klasse als Zahl (Handwerkswaren = 7): sprachunabhängig. Fisch steht
+-- im Spiel unter "Cooking" (Unterklasse 8), Verzauberkunst unter 12. Die Namen oben bleiben für die übrigen Gruppen.
+local GROUP_BY_CLASS = { [7] = { [8] = "cooking", [12] = "enchant" } }
+local function ClassGroup(classID, subClassID)
+    local c = classID and GROUP_BY_CLASS[classID]
+    return c and subClassID and c[subClassID] or nil
+end
 
 local function GroupOf(itemID)
-    local _, _, _, _, _, _, subType = GetItemData(itemID)
-    return subType and GROUP_BY_SUBTYPE[string.lower(subType)] or "other"
+    local _, _, _, _, _, _, subType, _, _, _, _, classID, subClassID = GetItemData(itemID)
+    return (subType and GROUP_BY_SUBTYPE[string.lower(subType)]) or ClassGroup(classID, subClassID) or "other"
 end
 
 -- Etikettenfarben wie in SexyQuestHelper und SexyLoot
-local TONES = {
-    ok = { bg = { 0.082, 0.188, 0.11 }, fg = { 0.48, 0.88, 0.56 } },
-    warn = { bg = { 0.227, 0.173, 0.063 }, fg = { 0.94, 0.75, 0.29 } },
-    grey = { bg = { 0.16, 0.145, 0.12 }, fg = { 0.66, 0.61, 0.54 } },
-    they = { bg = { 0.078, 0.157, 0.227 }, fg = { 0.53, 0.8, 1 } },
+local TONES = SexyEditModeUI.TONES   -- Etikettenfarben (SexyEditMode; mit Daylight UI dessen Farben)
+
+-- Jede Kategorie hat ihre eigene Farbe (die fünf Töne der Palette reichen für sechs Kategorien nicht): Schrift = Farbe, Fläche = dunkler
+-- Grund mit einem Hauch der Farbe, wie bei den Tönen der Palette
+local GROUP_COLORS = {
+    herb = { 0.50, 0.85, 0.55 },      -- grün
+    ore = { 0.55, 0.75, 1.00 },       -- blau
+    leather = { 0.95, 0.65, 0.30 },   -- orange
+    cloth = { 0.95, 0.60, 0.80 },     -- rosa
+    cooking = { 0.95, 0.45, 0.40 },   -- rot
+    enchant = { 0.72, 0.55, 1.00 },   -- violett
 }
+local function GroupTone(group)
+    local c = GROUP_COLORS[group]
+    if not c then return TONES.grey end
+    return { fg = c, bg = { 0.115 + c[1] * 0.10, 0.115 + c[2] * 0.10, 0.125 + c[3] * 0.10 } }
+end
+
+-- Kategorien lassen sich einzeln abschalten (Einstellungen, Abschnitt "Kategorien"); gespeichert als SexyHarvesterDB.style.groupsOff[Gruppe] = true
+local function GroupEnabled(group)
+    local st = SexyHarvesterDB and SexyHarvesterDB.style
+    return not (st and st.groupsOff and st.groupsOff[group])
+end
 
 local function IsGatheringMaterial(itemID)
-    local name, _, _, _, _, _, subType, _, equipLoc = GetItemData(itemID)
+    local name, _, _, _, _, _, subType, _, equipLoc, _, _, classID, subClassID = GetItemData(itemID)
     if not name then
         return nil -- noch nicht im Client-Cache, muss später erneut geprüft werden
     end
@@ -223,10 +273,8 @@ local function IsGatheringMaterial(itemID)
     if equipLoc and equipLoc ~= "" and equipLoc ~= "INVTYPE_NON_EQUIP_IGNORE" then
         return false
     end
-    if subType and GATHERING_SUBTYPES[string.lower(subType)] then
-        return true
-    end
-    return false
+    local group = (subType and GROUP_BY_SUBTYPE[string.lower(subType)]) or ClassGroup(classID, subClassID)
+    return group ~= nil and GroupEnabled(group)
 end
 
 ------------------------------------------------------------------------------
@@ -257,6 +305,7 @@ local iconBorderIndex = 1
 local ROW_HEIGHT = 30        -- Karte in der Ansicht "Kompakt"
 local ICON_SIZE = 22
 local FRAME_WIDTH = 130
+local DEFAULT_WIDTH = 160   -- Standardbreite des Fensters (Einstellung "Breite")
 local FRAME_PADDING = 8
 local HEADER_HEIGHT = 30     -- Rahmen oben plus Titelband
 local GROUP_ROW_H = 28       -- Item-Zeile mit Namen
@@ -272,6 +321,7 @@ local PILL_MIN = 34          -- Mindestbreite des Session-Etiketts
 -- Vertex-Farbe. Nur der Quest-Look-Rahmen (Tooltip-Rand wie in SexyQuestHelper) nutzt
 -- BackdropTemplate; fehlt es, bleibt der Rahmen eine flache Linie.
 local frame = CreateFrame("Frame", "SexyHarvesterFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+frame:SetFrameStrata("HIGH")   -- über den Einheiten- und Aktionsleisten anderer Addons (MEDIUM, z. B. Daylight UI)
 frame:SetSize(FRAME_WIDTH, HEADER_HEIGHT + FRAME_PADDING * 2)
 frame:SetPoint("CENTER", UIParent, "CENTER", 300, 0)
 -- Verschieben im Edit Mode, Größe und Sichtbarkeit übernimmt SexyEditMode-1.0
@@ -304,7 +354,7 @@ local BACKGROUND_STYLES = {
     { id = "tooltip",  label = L("bgTooltip"), texture = "Interface\\Tooltips\\UI-Tooltip-Background", a = 0.95 },
     { id = "dialog",   label = L("bgDialog"),  texture = "Interface\\DialogFrame\\UI-DialogBox-Background", a = 1 },
     -- Neuer Standard im Stil von SexyQuestHelper (hinten angehängt, damit gespeicherte Indizes gültig bleiben)
-    { id = "quest",    label = L("bgQuest"),   r = 0.08, g = 0.065, b = 0.05, a = 0.96 },
+    { id = "quest",    label = L("bgQuest"),   r = 0.08, g = 0.065, b = 0.05, a = 1 },
 }
 local DEFAULT_BACKGROUND = #BACKGROUND_STYLES
 
@@ -403,6 +453,10 @@ local function ApplyFrameBorder()
         end
     end
 
+    -- "Daylight UI übernehmen" (SexyEditMode): die Hülle von Daylight UI zeichnet Fläche und Rand, die eigene Fläche entfällt
+    local skinned = SEM.Style:Window(frame, Shared() ~= nil)
+    background:SetAlpha(skinned and 0 or 1)
+
     -- Fläche unter dem runden Tooltip-Rand einrücken, sonst ragen ihre Ecken heraus
     background:ClearAllPoints()
     if quest then
@@ -494,7 +548,8 @@ end
 
 -- Titelband (Quest-Look) mit Titel links und Badge rechts
 local band = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
-band:SetColorTexture(0.15, 0.12, 0.07, 0.96)
+frame.band = band   -- damit das Theme die Kopfschichten (Himmel, Sterne) daran legen kann
+band:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
 
 -- Band passend zum Rand (inset) setzen; wird bei jedem Rahmenwechsel aufgerufen
 ApplyInset = function()
@@ -506,17 +561,27 @@ end
 ApplyInset()
 
 local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+if SexyEditModeUI and SexyEditModeUI.Style and SexyEditModeUI.Style.SpaceTitle then SexyEditModeUI.Style:SpaceTitle(title) end
 title:SetPoint("LEFT", band, "LEFT", 10, 0)
 title:SetText(L("title"))
-title:SetTextColor(0.91, 0.76, 0.42)
+title:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3])
 
 local badgeBg = frame:CreateTexture(nil, "ARTWORK")
 badgeBg:SetPoint("RIGHT", band, "RIGHT", -6, 0)
 badgeBg:SetHeight(18)
-badgeBg:SetColorTexture(0.165, 0.14, 0.10, 1)
+badgeBg:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
+if SexyEditModeUI.Style and SexyEditModeUI.Style.Outline then SexyEditModeUI.Style:Outline(badgeBg) end
 local badgeText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 badgeText:SetPoint("CENTER", badgeBg, "CENTER")
-badgeText:SetTextColor(0.78, 0.73, 0.64)
+
+-- Das Badge zeigt die gesammelte Menge: farbig (kräftiges Grün des Tons "ok", wie die Zähler der Zeilen) mit einfarbig weißer Schrift, gut lesbar
+local function PaintBadge(bg, fs)
+    local c = TONES.ok.fg
+    bg:SetColorTexture(c[1] * 0.45, c[2] * 0.45, c[3] * 0.45, 1)
+    if SexyEditModeUI.Style.Outline then SexyEditModeUI.Style:Outline(bg) end
+    fs:SetTextColor(1, 1, 1)
+end
+PaintBadge(badgeBg, badgeText)
 
 -- Badge im Band, "" blendet es aus
 local function SetBadge(text)
@@ -526,6 +591,7 @@ local function SetBadge(text)
     if show then
         badgeText:SetText(text)
         badgeBg:SetWidth(badgeText:GetStringWidth() + 18)
+        PaintBadge(badgeBg, badgeText)   -- Farben des Themes können sich geändert haben
     end
 end
 SetBadge("")
@@ -546,7 +612,7 @@ local COUNT_POSITIONS = {
     { label = L("posOutsideTop"),    anchor = "BOTTOM",      relPoint = "TOP",         x = 0,  y = 4,  outside = true,  justify = "CENTER", texture = "Interface\\Buttons\\Arrow-Up-Up" },
     { label = L("posOutsideBottom"), anchor = "TOP",         relPoint = "BOTTOM",      x = 0,  y = -4, outside = true,  justify = "CENTER", texture = "Interface\\Buttons\\Arrow-Down-Up" },
 }
-local countPositionIndex = 1
+local countPositionIndex = 2   -- Standard: Menge unten rechts auf dem Icon (mittig war kaum lesbar)
 
 -- Ansicht der Liste (Option "Icon-Layout"): kompakt untereinander, als Reihe
 -- nebeneinander oder mit Namen nach Berufsgruppen sortiert. Pfeil-Icon zeigt die
@@ -593,15 +659,27 @@ local headerPool = {}
 -- Zeile an. Der Stil (z. B. OUTLINE) der bisherigen Font-Vorlage bleibt erhalten,
 -- nur Pfad und Größe werden überschrieben. Der Titel nutzt, falls vorhanden, die
 -- Titelschrift (Marcellus).
+-- SetFont, das die bisherige Schrift behält, wenn der Client die neue ablehnt (Pfad unbekannt, Flags nil): ein abgelehntes SetFont ließ den
+-- Text des Reset-Knopfs beim Einloggen leer
+local function SetFontKeep(fs, path, size, flags)
+    local oldPath, oldSize, oldFlags = fs:GetFont()
+    local ok = fs:SetFont(path, size, flags or "")
+    if ok == false and oldPath then fs:SetFont(oldPath, oldSize or size, oldFlags or "") end
+end
+
 local function ApplyFont(row)
     local font, fontSize = CurrentFont()
+    -- ein Stil (Theme) ohne gültigen Schriftpfad darf hier nichts abbrechen: der Fehler ging über den Fehlerhandler tausendfach durch die Schleife
+    if type(font) ~= "table" or type(font.path) ~= "string" or type(fontSize) ~= "number" then return end
     local _, _, titleFlags = title:GetFont()
-    title:SetFont(font.titlePath or font.path, font.titleSize or fontSize + 3, titleFlags)
+    title:SetFont(font.titlePath or font.path, font.titleSize or fontSize + 3, "OUTLINE")
     local _, _, badgeFlags = badgeText:GetFont()
     badgeText:SetFont(font.path, fontSize, badgeFlags)
     if resetButton then
-        local _, _, flags = resetButton.text:GetFont()
-        resetButton.text:SetFont(font.path, fontSize, flags)
+        -- Schriftobjekt statt SetFont mit Dateipfad am Text: nach frischem Login blieb der Knopf sonst leer (wie bei SexyLoot, siehe ns.Button)
+        if SexyHarvesterButton:SetFont(font.path, fontSize, "") == false then SexyHarvesterButton:SetFont(STANDARD_TEXT_FONT, fontSize, "") end
+        resetButton.text:SetFontObject(SexyHarvesterButton)
+        resetButton.text:SetText(L("resetButton"))
     end
     for _, h in ipairs(headerPool) do
         for _, fs in ipairs({ h.label, h.sum }) do
@@ -626,12 +704,12 @@ local function CreateRow(index)
     -- Karte mit Trennlinie (nur in den Listenansichten sichtbar)
     row.bg = row:CreateTexture(nil, "BACKGROUND")
     row.bg:SetAllPoints()
-    row.bg:SetColorTexture(0.145, 0.125, 0.10, 1)
+    row.bg:SetColorTexture(SexyEditModeUI.ROWBG[1], SexyEditModeUI.ROWBG[2], SexyEditModeUI.ROWBG[3], 1)
     row.divider = row:CreateTexture(nil, "BORDER")
     row.divider:SetPoint("TOPLEFT")
     row.divider:SetPoint("TOPRIGHT")
     row.divider:SetHeight(1)
-    row.divider:SetColorTexture(0.21, 0.19, 0.14, 1)
+    row.divider:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
 
     local icon = row:CreateTexture(nil, "ARTWORK")
     icon:SetSize(ICON_SIZE, ICON_SIZE)
@@ -649,7 +727,7 @@ local function CreateRow(index)
 
     -- Session-Zähler als grünes Etikett
     row.gainedBg = row:CreateTexture(nil, "ARTWORK")
-    row.gainedBg:SetColorTexture(TONES.ok.bg[1], TONES.ok.bg[2], TONES.ok.bg[3], 1)
+    SexyEditModeUI.Style:Pill(row.gainedBg, TONES.ok)
     local gained = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     gained:SetTextColor(TONES.ok.fg[1], TONES.ok.fg[2], TONES.ok.fg[3])
     row.gained = gained
@@ -697,8 +775,49 @@ end
 -- Ändert die Fenstergröße. Der Ankerpunkt ist BOTTOMLEFT (siehe RegisterFrame-
 -- Aufruf), daher hält WoW die untere linke Ecke bei SetSize() automatisch fest -
 -- keine manuelle Nachjustierung nötig.
+-- Horizontale Verankerung (Einstellung "Anker horizontal"): links = die linke Kante bleibt stehen, das Fenster wächst nach rechts; rechts = die
+-- rechte Kante bleibt stehen, es wächst nach links. Bei "rechts" wird das Fenster an der unteren rechten Ecke verankert; die Kante merkt sich
+-- style.rightEdge (beim Verschieben aktualisiert, siehe KeepRightEdge).
+local function RightAnchored()
+    return SexyHarvesterDB.style and SexyHarvesterDB.style.hAnchor == 2
+end
+
 local function ResizeFramePreservingPosition(width, height)
+    if not RightAnchored() then
+        -- zurück auf die untere linke Ecke, falls das Fenster zuvor rechts verankert war
+        local point = frame:GetPoint(1)
+        if point == "BOTTOMRIGHT" and frame:GetLeft() and frame:GetBottom() then
+            local l, b = frame:GetLeft(), frame:GetBottom()
+            frame:ClearAllPoints()
+            frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", l, b)
+        end
+        frame:SetSize(width, height)
+        return
+    end
+    local st = SexyHarvesterDB.style
+    local right, bottom = st.rightEdge or frame:GetRight(), frame:GetBottom()
+    if not (right and bottom) then
+        frame:SetSize(width, height)
+        return
+    end
+    st.rightEdge = right
+    frame:ClearAllPoints()
+    frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", right, bottom)
     frame:SetSize(width, height)
+end
+
+-- nach dem Verschieben (Edit Mode): bei rechter Verankerung die neue rechte Kante merken und rechts verankern
+local function KeepRightEdge()
+    if not RightAnchored() then
+        SexyHarvesterDB.style.rightEdge = nil
+        return
+    end
+    local right, bottom = frame:GetRight(), frame:GetBottom()
+    if right and bottom then
+        SexyHarvesterDB.style.rightEdge = right
+        frame:ClearAllPoints()
+        frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", right, bottom)
+    end
 end
 
 -- Beispiel-Einträge, die das Fenster im Edit Mode zeigt (auch ohne gehaltene Rohstoffe)
@@ -719,7 +838,7 @@ local function GetHeader(i)
     h:SetHeight(GROUP_HEADER_H)
     h.bg = h:CreateTexture(nil, "BACKGROUND")
     h.bg:SetAllPoints()
-    h.bg:SetColorTexture(0.15, 0.12, 0.07, 0.96)
+    h.bg:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
     h.pill = h:CreateTexture(nil, "ARTWORK")
     h.pill:SetPoint("LEFT", h, "LEFT", 8, 0)
     h.pill:SetHeight(16)
@@ -793,8 +912,8 @@ local function RenderRows()
         row.count:SetShown(not hideCount)
         row.name:SetText(entry.name)
         row.name:SetShown(grouped)
-        row.bg:SetShown(not horizontal and opt.cards ~= false)
-        row.divider:SetShown(not horizontal and opt.cards ~= false)
+        row.bg:SetShown(grouped and opt.cards ~= false)
+        row.divider:SetShown(false)   -- keine Linien zwischen den Einträgen
 
         local gained = entry.gained or sessionGained[entry.itemID]
         local showGained = (not hideGained) and gained and gained > 0
@@ -851,33 +970,38 @@ local function RenderRows()
         width = 8 + #entries * slotW
         height = topOffset + slotH
     elseif not grouped then
-        -- Kompakt: Icon mit Anzahl (Position wählbar), Session-Etikett rechts
+        -- Kompakt: Raster aus Icons mit Zeilenumbruch nach "Icons pro Zeile"; die Menge sitzt auf dem Icon (Position wählbar), das Session-Etikett darunter
         local pos = COUNT_POSITIONS[countPositionIndex] or COUNT_POSITIONS[1]
         local outsideLeft = pos.outside and pos.anchor == "RIGHT" and not hideCount
         local outsideRight = pos.outside and pos.anchor == "LEFT" and not hideCount
         local leftExtra = outsideLeft and (maxCountW + 4) or 0
         local rightExtra = outsideRight and (maxCountW + 4) or 0
+        local perRow = math.max(1, opt.perRow or 4)
+        local iconCell = leftExtra + SLOT_ICON + rightExtra
+        local cellW = math.ceil(math.max(iconCell, pillW)) + 10
+        local cellH = 4 + SLOT_ICON + (anyGained and 22 or 0) + 4
+        local cols = math.min(perRow, #entries)
         for i = 1, #entries do
             local row = rowPool[i]
+            local col, line = (i - 1) % perRow, math.floor((i - 1) / perRow)
             row:ClearAllPoints()
-            row:SetHeight(ROW_HEIGHT)
-            if up then
-                row:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", inset, FRAME_PADDING + (i - 1) * ROW_HEIGHT)
-                row:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, FRAME_PADDING + (i - 1) * ROW_HEIGHT)
+            row:SetSize(cellW, cellH)
+            local px = 4 + col * cellW
+            if growthStyle.id == "left" then
+                row:SetPoint(up and "BOTTOMRIGHT" or "TOPRIGHT", frame, up and "BOTTOMRIGHT" or "TOPRIGHT", -px, up and (FRAME_PADDING + line * cellH) or (-topOffset - line * cellH))
             else
-                row:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -topOffset - (i - 1) * ROW_HEIGHT)
-                row:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -inset, -topOffset - (i - 1) * ROW_HEIGHT)
+                row:SetPoint(up and "BOTTOMLEFT" or "TOPLEFT", frame, up and "BOTTOMLEFT" or "TOPLEFT", px, up and (FRAME_PADDING + line * cellH) or (-topOffset - line * cellH))
             end
-            row.icon:SetSize(ICON_SIZE, ICON_SIZE)
+            row.icon:SetSize(SLOT_ICON, SLOT_ICON)
             row.icon:ClearAllPoints()
-            row.icon:SetPoint("LEFT", row, "LEFT", 8 + leftExtra, 0)
+            row.icon:SetPoint("TOPLEFT", row, "TOPLEFT", math.floor((cellW - iconCell) / 2) + leftExtra, -4)
             row.count:SetWidth(0)
             ApplyCountPosition(row)
-            PlaceGained(row, "RIGHT", row, "RIGHT", -8, 0, pillW)
+            PlaceGained(row, "TOP", row, "TOP", 0, -(4 + SLOT_ICON + 3), pillW)
             row:Show()
         end
-        width = math.max(120, 8 + leftExtra + ICON_SIZE + rightExtra + 8 + (anyGained and (12 + pillW) or 0))
-        height = topOffset + #entries * ROW_HEIGHT + FRAME_PADDING
+        width = 8 + cols * cellW
+        height = topOffset + math.ceil(#entries / perRow) * cellH + FRAME_PADDING
     else
         -- Mit Namen: Gruppenzeile je Beruf, darunter Icon, Name, Anzahl und Session-Etikett
         local colW = anyGained and (pillW + 8) or 0
@@ -892,10 +1016,10 @@ local function RenderRows()
                 lastGroup = e.group
                 headers = headers + 1
                 local h = GetHeader(headers)
-                local tone = TONES[GROUP_TONE[e.group]]
+                local tone = GroupTone(e.group)
                 h.label:SetText(L(GROUP_LABEL[e.group]))
                 h.label:SetTextColor(tone.fg[1], tone.fg[2], tone.fg[3])
-                h.pill:SetColorTexture(tone.bg[1], tone.bg[2], tone.bg[3], 1)
+                SexyEditModeUI.Style:Pill(h.pill, tone)
                 h.pill:SetWidth(h.label:GetStringWidth() + 18)
                 h.sum:SetText(groupSums[e.group])
                 h.sum:SetShown(opt.sums ~= false)
@@ -939,6 +1063,9 @@ local function RenderRows()
         height = topOffset + offset + footer
     end
 
+    -- eingestellte Breite (Fenster werden nur breiter, wenn der Inhalt mehr braucht)
+    width = math.max(width, opt.width or DEFAULT_WIDTH)
+
     -- Titel und Badge müssen ins Band passen
     if not hideTitle then
         local need = 10 + title:GetStringWidth() + 12
@@ -956,6 +1083,10 @@ local function ResetSession()
     print("|cff1eff00SexyHarvester|r: " .. L("resetConfirm"))
 end
 
+CreateFont("SexyHarvesterButton")
+SexyHarvesterButton:SetFont(STANDARD_TEXT_FONT, 12, "")
+SexyHarvesterButton:SetShadowColor(0, 0, 0, 1)
+SexyHarvesterButton:SetShadowOffset(1, -1)
 resetButton = CreateFrame("Button", nil, frame)
 resetButton:SetHeight(28)
 resetButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", FRAME_PADDING, 8)
@@ -963,22 +1094,24 @@ resetButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -FRAME_PADDING, 8)
 resetButton:RegisterForClicks("LeftButtonUp")
 resetButton.bg = resetButton:CreateTexture(nil, "BACKGROUND")
 resetButton.bg:SetAllPoints()
-resetButton.bg:SetColorTexture(0.15, 0.12, 0.07, 1)   -- Farbe des Titelbands, wie im Einstellungsfenster (SexyEditMode)
+resetButton.bg:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)   -- Farbe des Titelbands, wie im Einstellungsfenster (SexyEditMode)
 resetButton.hl = resetButton:CreateTexture(nil, "HIGHLIGHT")
 resetButton.hl:SetAllPoints()
 resetButton.hl:SetColorTexture(1, 1, 1, 0.12)
-resetButton.text = resetButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+resetButton.text = resetButton:CreateFontString(nil, "OVERLAY")
+resetButton.text:SetFontObject(SexyHarvesterButton)
+resetButton.text:SetDrawLayer("OVERLAY", 7)   -- ganz oben, über Rand und Fläche
 resetButton.text:SetAllPoints()
-resetButton.text:SetTextColor(0.91, 0.76, 0.42)
--- Fußleiste hinter dem Knopf (dunkle Fläche mit Linie darüber) und Rand um den Knopf; Teile des Knopfs, damit sie mit ihm verschwinden
+resetButton.text:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3])
+-- Fußleiste hinter dem Knopf (dunkle Fläche mit Linie darüber; auf der untersten Schicht, damit auch die Schichten des Daylight-Knopfs darüber liegen) und Rand um den Knopf; Teile des Knopfs, damit sie mit ihm verschwinden
 do
-    local strip = resetButton:CreateTexture(nil, "BACKGROUND", nil, -2)
-    strip:SetColorTexture(0.114, 0.078, 0.05, 1)
+    local strip = resetButton:CreateTexture(nil, "BACKGROUND", nil, -8)
+    strip:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
     strip:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 3, 3)
     strip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -3, 3)
     strip:SetHeight(FOOTER_H - 3)
-    local line = resetButton:CreateTexture(nil, "BACKGROUND", nil, -1)
-    line:SetColorTexture(0.24, 0.185, 0.122, 1)
+    local line = resetButton:CreateTexture(nil, "BACKGROUND", nil, -8)
+    line:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     line:SetPoint("BOTTOMLEFT", strip, "TOPLEFT")
     line:SetPoint("BOTTOMRIGHT", strip, "TOPRIGHT")
     line:SetHeight(1)
@@ -987,10 +1120,12 @@ do
     for i, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
         { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
         local t = resetButton:CreateTexture(nil, "BORDER")
-        t:SetColorTexture(0.6, 0.49, 0.22, 1)
+        t:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
         t:SetPoint(e[1])
         t:SetPoint(e[2])
         edges[i] = { tex = t, horizontal = e[3] }
+        resetButton.boxEdges = resetButton.boxEdges or {}
+        resetButton.boxEdges[i] = t
     end
     local function Pixel()
         local px = 1 / math.max(0.2, resetButton:GetEffectiveScale())
@@ -1002,6 +1137,19 @@ do
     resetButton:HookScript("OnShow", Pixel)
 end
 resetButton.text:SetText(L("resetButton"))
+SEM.Style:Button(resetButton)
+-- Nach frischem Login blieb der Text mitunter unsichtbar: beim Einblenden und einmal verzögert Schrift, Farbe und Text neu setzen (wie ns.Button in SexyLoot)
+function resetButton.RefreshText()
+    local t = resetButton.text
+    t:SetFontObject(SexyHarvesterButton)
+    t:SetDrawLayer("OVERLAY", 7)
+    t:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 1)
+    t:SetAlpha(1)
+    t:SetText("")
+    t:SetText(L("resetButton"))
+end
+resetButton:HookScript("OnShow", resetButton.RefreshText)
+C_Timer.After(0, resetButton.RefreshText)
 resetButton:SetScript("OnClick", ResetSession)
 resetButton:Hide()
 ApplyFont()
@@ -1122,6 +1270,16 @@ local function SetListLayoutIndex(index)
     RenderRows()
 end
 
+local H_ANCHORS = {
+    { id = "left", label = L("anchorLeft") },
+    { id = "right", label = L("anchorRight") },
+}
+local function SetHAnchor(index)
+    SexyHarvesterDB.style.hAnchor = index
+    if index == 2 then SexyHarvesterDB.style.rightEdge = frame:GetRight() else SexyHarvesterDB.style.rightEdge = nil end
+    RenderRows()
+end
+
 local function SetGrowthDirectionIndex(index)
     growthDirectionIndex = index
     SexyHarvesterDB.style.growthDirection = index
@@ -1164,24 +1322,39 @@ end
 
 -- Zustand für die Vorschau im Einstellungsfenster (Samples.lua zeichnet ein eigenes Fenster damit)
 _G.SexyHarvesterAPI = {
-    Sample = function()
+    Sample = function(layoutIndex)
         local font, size = CurrentFont()
         local s = Shared()
         return {
-            L = L, TONES = TONES, GROUP_ORDER = GROUP_ORDER, GROUP_TONE = GROUP_TONE, GROUP_LABEL = GROUP_LABEL,
+            L = L, TONES = TONES, GROUP_ORDER = GROUP_ORDER, GROUP_TONE = GROUP_TONE, GroupTone = GroupTone, PaintBadge = PaintBadge, GROUP_LABEL = GROUP_LABEL,
             preview = PreviewEntries(),
-            layout = LIST_LAYOUTS[listLayoutIndex] or LIST_LAYOUTS[1],
+            layout = LIST_LAYOUTS[layoutIndex or listLayoutIndex] or LIST_LAYOUTS[1],
             growth = GROWTH_STYLES[growthDirectionIndex] or GROWTH_STYLES[1],
             pos = COUNT_POSITIONS[countPositionIndex] or COUNT_POSITIONS[1],
             iconBorder = IconEdge(),
             font = font, fontSize = size,
             bg = s and s.bg or { 0.08, 0.065, 0.05 }, edge = s and s.borderColor or { 0.42, 0.34, 0.15, 1 },
             hideTitle = hideTitle, hideCount = hideCount, hideGained = hideGained,
-            iconSize = ICON_SIZE, slotIcon = SLOT_ICON, rowHeight = ROW_HEIGHT, groupRowH = GROUP_ROW_H, opacity = s and s.opacity or opt.opacity or 0.96,
+            width = opt.width or DEFAULT_WIDTH, perRow = opt.perRow or 4, iconSize = ICON_SIZE, slotIcon = SLOT_ICON, rowHeight = ROW_HEIGHT, groupRowH = GROUP_ROW_H, opacity = s and s.opacity or opt.opacity or 1,
             cards = opt.cards ~= false, total = opt.total ~= false, sums = opt.sums ~= false, reset = opt.reset ~= false,
         }
     end,
 }
+
+local function GroupChecks()
+    local list = {}
+    for _, group in ipairs({ "herb", "ore", "leather", "cloth", "cooking", "enchant" }) do
+        list[#list + 1] = { type = "check", name = L(GROUP_LABEL[group]), get = function() return GroupEnabled(group) end,
+            set = function(v)
+                local st = SexyHarvesterDB.style
+                st.groupsOff = st.groupsOff or {}
+                st.groupsOff[group] = (not v) and true or nil
+                initialized = false   -- neue Grundlage: wieder eingeschaltete Bestände zählen nicht als "gesammelt"
+                ScanBags()
+            end }
+    end
+    return list
+end
 
 local function BuildSettings()
     local shared = SEM.StyleHidden and SEM:StyleHidden("SexyHarvester") or nil
@@ -1194,6 +1367,8 @@ local function BuildSettings()
             get = function() return listLayoutIndex end, set = SetListLayoutIndex },
         { type = "select", name = L("growthDirection"), options = StyleOptions(GROWTH_STYLES),
             get = function() return growthDirectionIndex end, set = SetGrowthDirectionIndex },
+        { type = "select", name = L("anchorH"), options = StyleOptions(H_ANCHORS), nopreview = true,
+            get = function() return SexyHarvesterDB.style.hAnchor or 1 end, set = SetHAnchor },
         { type = "check", name = L("hideTitle"), get = function() return hideTitle end,
             set = function(v) SetHidden("hideTitle", v) end },
         { type = "check", name = L("showTotal"), get = function() return opt.total ~= false end,
@@ -1211,6 +1386,10 @@ local function BuildSettings()
         { type = "divider", name = L("sectionSize") },
         { type = "slider", name = L("iconSize"), min = 16, max = 40, step = 1,
             get = function() return opt.iconSize or 22 end, set = function(v) SetOpt("iconSize", v) end },
+        { type = "slider", name = L("windowWidth"), min = 100, max = 400, step = 5,
+            get = function() return opt.width or DEFAULT_WIDTH end, set = function(v) SetOpt("width", v) end },
+        { type = "slider", name = L("perRow"), min = 1, max = 8, step = 1,
+            get = function() return opt.perRow or 4 end, set = function(v) SetOpt("perRow", v) end },
         { type = "slider", name = L("rowHeight"), min = 24, max = 48, step = 1,
             get = function() return opt.rowHeight or 30 end, set = function(v) SetOpt("rowHeight", v) end },
         { type = "divider", name = L("sectionText") },
@@ -1220,7 +1399,7 @@ local function BuildSettings()
             get = function() return fontSize end, set = SetFontSize },
         { type = "divider", name = L("sectionColors") },
         { type = "slider", name = L("windowOpacity"), min = 30, max = 100, step = 2, hidden = shared,
-            get = function() return math.floor((opt.opacity or 0.96) * 100 + 0.5) end,
+            get = function() return math.floor((opt.opacity or 1) * 100 + 0.5) end,
             set = function(v) SetOpt("opacity", v / 100) end,
             format = function(v) return v .. " %" end },
         { type = "check", name = L("rowCards"), get = function() return opt.cards ~= false end,
@@ -1258,13 +1437,13 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
             iconBorderIndex = style.iconBorder or DEFAULT_ICON_BORDER
             fontIndex = style.font or DEFAULT_FONT
             fontSize = style.fontSize or 11
-            countPositionIndex = style.countPosition or 1
+            countPositionIndex = style.countPosition or 2
             listLayoutIndex = style.listLayout or 1
             growthDirectionIndex = style.growthDirection or 1
             hideTitle = style.hideTitle and true or false
             hideCount = style.hideCount and true or false
             hideGained = style.hideGained and true or false
-            for _, key in ipairs({ "iconSize", "rowHeight", "opacity", "cards", "total", "sums", "reset" }) do opt[key] = style[key] end
+            for _, key in ipairs({ "iconSize", "rowHeight", "width", "perRow", "opacity", "cards", "total", "sums", "reset" }) do opt[key] = style[key] end
             ApplyOptions()
             ApplyFrameBorder()
             ApplyFont()
@@ -1293,14 +1472,44 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
                 SEM:RegisterProfile("SexyHarvester", { db = function() return SexyHarvesterDB end, keys = { "style", "editMode", "minimap" } })
             end
             SEM:Register(frame, {
-                name = "SexyHarvester: " .. L("title"),
+                name = "SexyHarvester: " .. L("windowPage"),
+                category = L("general"),   -- Gruppe "Allgemein" links: Fenster und Kategorien
                 addon = "SexyHarvester",
                 description = (GetLocale() == "deDE" and "Sammelberuf-Rohstoffe im Inventar mit Zähler für diese Sitzung." or "Gathering materials in your bags with a counter for this session."),
                 db = SexyHarvesterDB.editMode,
                 settings = BuildSettings(),
                 sample = SexyHarvesterSamples and SexyHarvesterSamples.harvester,   -- Vorschau im Einstellungsfenster: eigenes Fenster mit eigener Logik (Samples.lua)
                 onEditMode = function() RenderRows() end,
+                onMoved = function() KeepRightEdge() end,
             })
+            -- Seite "Kategorien": je Kategorie ein Haken (aus = ihre Gegenstände werden nicht mehr gezählt und nicht angezeigt)
+            local checks = GroupChecks()
+            for _, c in ipairs(checks) do c.nopreview = true end
+            SEM:RegisterPage({
+                name = "SexyHarvester: " .. L("sectionGroups"), category = L("general"), addon = "SexyHarvester",
+                description = (GetLocale() == "deDE" and "Welche Rohstoffe gezählt werden: jede Kategorie lässt sich abschalten." or "Which materials are counted: every category can be switched off."),
+                settings = checks,
+            })
+            -- Ersteinrichtung (SexyEditMode: Setup.lua): Kategorien und Listenansicht; /sem setup SexyHarvester öffnet sie wieder
+            if SEM.RegisterSetup then
+                local toggles = {}
+                for _, group in ipairs({ "herb", "ore", "leather", "cloth", "cooking", "enchant" }) do
+                    local spec = checks[#toggles + 1]
+                    toggles[#toggles + 1] = { name = L(GROUP_LABEL[group]), hint = L("setup" .. group:sub(1, 1):upper() .. group:sub(2)),
+                        get = spec.get, set = spec.set }
+                end
+                local options = {}
+                for i, lay in ipairs(LIST_LAYOUTS) do
+                    options[i] = { value = i, name = lay.label, hint = L("setupLayoutHint" .. i), scene = SexyHarvesterSamples and SexyHarvesterSamples.layoutPreview }
+                end
+                SEM:RegisterSetup("SexyHarvester", {
+                    title = L("setupTitle"), intro = L("setupIntro"),
+                    tiles = true, choiceHeight = 230, smallColumns = 3, smallTitle = L("sectionGroups"),   -- Kachel-Ansicht: die Listenansichten mit Bild, darunter die Kategorien
+                    toggles = toggles,
+                    choices = { { name = L("listLayout"), options = options,
+                        get = function() return listLayoutIndex end, set = SetListLayoutIndex } },
+                })
+            end
         end
     elseif event == "PLAYER_LOGOUT" then
         -- Die Sitzung übersteht /reload: PLAYER_LOGOUT kommt auch vor einem Reload. Gespeichert werden nur die gesammelten Mengen;
@@ -1311,6 +1520,12 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
             SexyHarvesterDB.session = nil
         end
     elseif event == "PLAYER_ENTERING_WORLD" then
+        ApplyFont()   -- Schriften sind jetzt sicher geladen (Reset-Knopf-Text)
+        -- Schriften können beim ersten Einloggen des Tages erst später bereit sein; ein SetFont mit demselben Pfad tut dann nichts, darum erst
+        -- die Spielschrift setzen und dann die gewählte neu (erzwingt das Laden)
+        local function Refont() ApplyFont(); resetButton.RefreshText() end
+        C_Timer.After(2, Refont)
+        C_Timer.After(6, Refont)
         if not sessionChecked then
             sessionChecked = true
             local isReload = select(2, ...)
@@ -1340,9 +1555,41 @@ end)
 
 SLASH_SEXYHARVESTER1 = "/sh"
 SLASH_SEXYHARVESTER2 = "/sexyharvester"
+-- /sh item [Link | ID | Name]: Klasse, Unterklasse und Untertyp eines Gegenstands zeigen (Link mit Umschalt-Klick einfügen; ohne Angabe der
+-- Gegenstand am Mauszeiger bzw. im Tooltip unter der Maus)
+local function PrintItemInfo(arg)
+    local ref = arg ~= "" and arg or nil
+    if not ref then
+        local kind, id = GetCursorInfo and GetCursorInfo()
+        if kind == "item" then ref = id end
+    end
+    if not ref and GameTooltip and GameTooltip:IsShown() and GameTooltip.GetItem then
+        local _, link = GameTooltip:GetItem()
+        ref = link
+    end
+    if not ref then
+        print("|cff1eff00SexyHarvester|r /sh item <" .. L("itemArg") .. ">")
+        return
+    end
+    ref = tonumber(ref) or ref:match("item:(%d+)") or ref
+    local name, link, quality, _, _, itemType, subType, _, equipLoc, _, _, classID, subClassID = GetItemData(ref)
+    if not name then
+        print("|cff1eff00SexyHarvester|r " .. L("itemUnknown"):format(tostring(ref)))
+        return
+    end
+    local itemID = tonumber(ref) or (link and tonumber(link:match("item:(%d+)")))
+    print(("|cff1eff00SexyHarvester|r %s"):format(link or name))
+    print(("  itemID=%s  classID=%s  subClassID=%s"):format(tostring(itemID), tostring(classID), tostring(subClassID)))
+    print(("  type=%s  subType=%s  equipLoc=%s"):format(tostring(itemType), tostring(subType), tostring(equipLoc)))
+    print(("  group=%s  isGathering=%s"):format(itemID and GroupOf(itemID) or "?", tostring(itemID and IsGatheringMaterial(itemID))))
+end
+
 SlashCmdList["SEXYHARVESTER"] = function(msg)
-    msg = string.lower(strtrim(msg or ""))
-    if msg == "reset" then
+    local raw = strtrim(msg or "")
+    msg = string.lower(raw)
+    if msg == "item" or msg:sub(1, 5) == "item " then
+        PrintItemInfo(strtrim(raw:sub(5)))
+    elseif msg == "reset" then
         ResetSession()
     elseif msg == "minimap" then
         SexyHarvester_ToggleMinimapButton()
@@ -1409,6 +1656,7 @@ SlashCmdList["SEXYHARVESTER"] = function(msg)
         print("|cff1eff00SexyHarvester|r " .. L("helpHeader"))
         print("  " .. L("helpReset"))
         print("  " .. L("helpDebug"))
+        print("  " .. L("helpItem"))
         print("  " .. L("helpMove"))
         print("  " .. L("helpAppearance"))
     end

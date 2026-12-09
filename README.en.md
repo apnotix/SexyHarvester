@@ -72,6 +72,10 @@ With the tick **"Use the shared style (SexyEditMode)"** at the top of the look s
 
 ---
 
+## 🧭 First-time setup
+
+After the first start a window opens: three tiles show the list in its views (compact, row, grouped), below you switch the categories on and off. `/sem setup SexyHarvester` brings it back any time.
+
 ## 📥 Installation
 
 1. Copy the `SexyHarvester` folder (with `SexyHarvester.toc` directly inside) into your `Interface/AddOns` directory (Forever or Retail).
@@ -85,6 +89,7 @@ With the tick **"Use the shared style (SexyEditMode)"** at the top of the look s
 | `/sh` | Command list |
 | `/sh reset` | Reset the session counter (`+N`) |
 | `/sh debug` | Print the raw bag data and the window state to chat |
+| `/sh item <link\|ID\|name>` | Show class, subclass and subtype of an item (shift-click to insert the link) |
 
 Long form: `/sexyharvester`
 

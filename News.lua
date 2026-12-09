@@ -6,6 +6,10 @@ if not (SEM and SEM.RegisterNews) then return end
 SEM:RegisterNews("SexyHarvester", {
 	color = { 0.43, 0.94, 0.54 },
 	{ v = "1.0.8",
+		{ "Ersteinrichtung", "Beim ersten Start öffnet sich ein Fenster: drei Kacheln zeigen die Liste in ihren Ansichten, darunter schaltest du die Kategorien ein und aus. Mit /sem setup SexyHarvester öffnest du es wieder.",
+		  "First-time setup", "At the first start a window opens: three tiles show the list in its views, below you switch the categories on and off. /sem setup SexyHarvester opens it again." },
+		{ "Kompakt", "Die Ansicht „Kompakt“ ist ein Icon-Raster mit Zeilenumbruch (Einstellung „Icons pro Zeile“), die Menge sitzt unten rechts auf dem Icon.",
+		  "Compact", "The view \"Compact\" is a grid of icons that wraps (setting \"Icons per row\"), the count sits at the bottom right of the icon." },
 		{ "Einstellungen geordnet", "Die Darstellung ist wie in allen Sexy-Addons geordnet: Inhalt, Größe und Abstände, Schrift, Farben und Rahmen. In der Vorschau leuchtet beim Überfahren einer Einstellung alles auf, was sie betrifft.",
 		  "Settings ordered", "The look is ordered like in all Sexy addons: content, size and spacing, font, colors and borders. In the preview everything a setting affects lights up when you hover it." },
 		{ "Etwas Luft", "In der Ansicht „Mit Namen“ ist zwischen dem Kategorie-Etikett und den Items darunter jetzt ein kleiner Abstand.",

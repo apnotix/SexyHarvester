@@ -39,12 +39,12 @@ local function MakeRow(w)
 	local r = CreateFrame("Frame", nil, w)
 	r.bg = r:CreateTexture(nil, "BACKGROUND")
 	r.bg:SetAllPoints()
-	r.bg:SetColorTexture(0.145, 0.125, 0.10, 1)
+	r.bg:SetColorTexture(SexyEditModeUI.ROWBG[1], SexyEditModeUI.ROWBG[2], SexyEditModeUI.ROWBG[3], 1)
 	r.divider = r:CreateTexture(nil, "BORDER")
 	r.divider:SetPoint("TOPLEFT")
 	r.divider:SetPoint("TOPRIGHT")
 	r.divider:SetHeight(1)
-	r.divider:SetColorTexture(0.21, 0.19, 0.14, 1)
+	r.divider:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
 	r.icon = r:CreateTexture(nil, "ARTWORK")
 	r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	r.iconBorder = r:CreateTexture(nil, "ARTWORK", nil, -1)
@@ -63,7 +63,7 @@ local function MakeHeader(w)
 	h:SetHeight(GROUP_HEADER_H)
 	h.bg = h:CreateTexture(nil, "BACKGROUND")
 	h.bg:SetAllPoints()
-	h.bg:SetColorTexture(0.15, 0.12, 0.07, 0.96)
+	h.bg:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
 	h.pill = h:CreateTexture(nil, "ARTWORK")
 	h.pill:SetPoint("LEFT", h, "LEFT", 8, 0)
 	h.pill:SetHeight(16)
@@ -88,19 +88,21 @@ local function Create(host, c)
 	w.bg = w:CreateTexture(nil, "BACKGROUND")
 	w.bg:SetPoint("TOPLEFT", 3, -3)
 	w.bg:SetPoint("BOTTOMRIGHT", -3, 3)
-	w.bg:SetColorTexture(0.08, 0.065, 0.05, 0.96)
+	w.bg:SetColorTexture(0.08, 0.065, 0.05, 1)
 	w.band = w:CreateTexture(nil, "BACKGROUND", nil, 1)
-	w.band:SetColorTexture(0.15, 0.12, 0.07, 0.96)
+	w.band:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
 	w.band:SetPoint("TOPLEFT", w, "TOPLEFT", INSET, -INSET)
 	w.band:SetPoint("TOPRIGHT", w, "TOPRIGHT", -INSET, -INSET)
 	w.band:SetHeight(HEADER_HEIGHT - INSET)
 	w.title = w:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	if SexyEditModeUI and SexyEditModeUI.Style and SexyEditModeUI.Style.SpaceTitle then SexyEditModeUI.Style:SpaceTitle(w.title) end
 	w.title:SetPoint("LEFT", w.band, "LEFT", 10, 0)
-	w.title:SetTextColor(0.91, 0.76, 0.42)
+	w.title:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3])
 	w.badgeBg = w:CreateTexture(nil, "ARTWORK")
 	w.badgeBg:SetPoint("RIGHT", w.band, "RIGHT", -6, 0)
 	w.badgeBg:SetHeight(18)
-	w.badgeBg:SetColorTexture(0.165, 0.14, 0.10, 1)
+	w.badgeBg:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
+	if SexyEditModeUI.Style and SexyEditModeUI.Style.Outline then SexyEditModeUI.Style:Outline(w.badgeBg) end
 	w.badgeText = w:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	w.badgeText:SetPoint("CENTER", w.badgeBg, "CENTER")
 	w.badgeText:SetTextColor(0.78, 0.73, 0.64)
@@ -113,19 +115,19 @@ local function Create(host, c)
 	w.reset:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", -FRAME_PADDING, 8)
 	w.reset.bg = w.reset:CreateTexture(nil, "BACKGROUND")
 	w.reset.bg:SetAllPoints()
-	w.reset.bg:SetColorTexture(0.15, 0.12, 0.07, 1)
+	w.reset.bg:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
 	w.reset.text = w.reset:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	w.reset.text:SetAllPoints()
-	w.reset.text:SetTextColor(0.91, 0.76, 0.42)
+	w.reset.text:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3])
 	-- Fußleiste und Rand wie im echten Fenster
 	do
-		local strip = w.reset:CreateTexture(nil, "BACKGROUND", nil, -2)
-		strip:SetColorTexture(0.114, 0.078, 0.05, 1)
+		local strip = w.reset:CreateTexture(nil, "BACKGROUND", nil, -8)
+		strip:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
 		strip:SetPoint("BOTTOMLEFT", w, "BOTTOMLEFT", 3, 3)
 		strip:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", -3, 3)
 		strip:SetHeight(FOOTER_H - 3)
-		local line = w.reset:CreateTexture(nil, "BACKGROUND", nil, -1)
-		line:SetColorTexture(0.24, 0.185, 0.122, 1)
+		local line = w.reset:CreateTexture(nil, "BACKGROUND", nil, -8)
+		line:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
 		line:SetPoint("BOTTOMLEFT", strip, "TOPLEFT")
 		line:SetPoint("BOTTOMRIGHT", strip, "TOPRIGHT")
 		line:SetHeight(1)
@@ -134,10 +136,12 @@ local function Create(host, c)
 		for i, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
 			{ "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
 			local t = w.reset:CreateTexture(nil, "BORDER")
-			t:SetColorTexture(0.6, 0.49, 0.22, 1)
+			t:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
 			t:SetPoint(e[1])
 			t:SetPoint(e[2])
 			edges[i] = { tex = t, horizontal = e[3] }
+			w.reset.boxEdges = w.reset.boxEdges or {}
+			w.reset.boxEdges[i] = t
 		end
 		local function Pixel()
 			local px = 1 / math.max(0.2, w.reset:GetEffectiveScale())
@@ -147,6 +151,7 @@ local function Create(host, c)
 		end
 		Pixel()
 		w.reset:HookScript("OnShow", Pixel)
+		if SEM and SEM.Style then SEM.Style:Button(w.reset) end   -- Daylight UI übernehmen: wie im echten Fenster
 	end
 
 	c.t0, c.step, c.k = GetTime(), GetTime(), 0
@@ -177,10 +182,10 @@ local function Measure(w, region)
 	return l - fl, ft - t, r - l, t - b
 end
 
-function S.harvester(host, c)
+function S.harvester(host, c, layoutIndex)
 	local api = API()
 	if not api then return nil end
-	local st = api.Sample()
+	local st = api.Sample(layoutIndex)
 	local L = st.L
 	-- Größen kommen aus den Einstellungen (wie im echten Fenster)
 	ICON_SIZE, SLOT_ICON, ROW_HEIGHT, GROUP_ROW_H = st.iconSize, st.slotIcon, st.rowHeight, st.groupRowH
@@ -223,6 +228,7 @@ function S.harvester(host, c)
 	if not st.hideTitle and not st.hideGained and st.total and total > 0 then
 		w.badgeText:SetText("+" .. total .. (grouped and (" " .. L("session")) or ""))
 		w.badgeBg:SetWidth(w.badgeText:GetStringWidth() + 18)
+		st.PaintBadge(w.badgeBg, w.badgeText)
 		w.badgeBg:Show()
 		w.badgeText:Show()
 	else
@@ -244,9 +250,9 @@ function S.harvester(host, c)
 		r.count:SetShown(not st.hideCount)
 		r.name:SetText(e.name)
 		r.name:SetShown(grouped)
-		r.bg:SetShown(not horizontal and st.cards)
-		r.divider:SetShown(not horizontal and st.cards)
-		r.gainedBg:SetColorTexture(tone.bg[1], tone.bg[2], tone.bg[3], 1)
+		r.bg:SetShown(grouped and st.cards)
+		r.divider:SetShown(false)
+		SexyEditModeUI.Style:Pill(r.gainedBg, tone)
 		r.gained:SetTextColor(tone.fg[1], tone.fg[2], tone.fg[3])
 		local show = not st.hideGained and e.gained > 0
 		r.gained:SetText(show and ("+" .. e.gained) or "")
@@ -311,33 +317,40 @@ function S.harvester(host, c)
 		width = 8 + #entries * slotW
 		height = topOffset + slotH
 	elseif not grouped then
+		-- Kompakt: Raster aus Icons mit Zeilenumbruch nach "Icons pro Zeile"; die Menge sitzt auf dem Icon (Position wählbar), das Session-Etikett darunter
+		local pos = pos
 		local outsideLeft = pos.outside and pos.anchor == "RIGHT" and not st.hideCount
 		local outsideRight = pos.outside and pos.anchor == "LEFT" and not st.hideCount
 		local leftExtra = outsideLeft and (maxCountW + 4) or 0
 		local rightExtra = outsideRight and (maxCountW + 4) or 0
+		local perRow = math.max(1, st.perRow or 4)
+		local iconCell = leftExtra + SLOT_ICON + rightExtra
+		local cellW = math.ceil(math.max(iconCell, pillW)) + 10
+		local cellH = 4 + SLOT_ICON + (anyGained and 22 or 0) + 4
+		local cols = math.min(perRow, #entries)
 		for i = 1, #entries do
-			local r = w.rows[i]
-			r:ClearAllPoints()
-			r:SetHeight(ROW_HEIGHT)
-			if up then
-				r:SetPoint("BOTTOMLEFT", w, "BOTTOMLEFT", INSET, FRAME_PADDING + (i - 1) * ROW_HEIGHT)
-				r:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", -INSET, FRAME_PADDING + (i - 1) * ROW_HEIGHT)
+			local row = w.rows[i]
+			local col, line = (i - 1) % perRow, math.floor((i - 1) / perRow)
+			row:ClearAllPoints()
+			row:SetSize(cellW, cellH)
+			local px = 4 + col * cellW
+			if growth == "left" then
+				row:SetPoint(up and "BOTTOMRIGHT" or "TOPRIGHT", w, up and "BOTTOMRIGHT" or "TOPRIGHT", -px, up and (FRAME_PADDING + line * cellH) or (-topOffset - line * cellH))
 			else
-				r:SetPoint("TOPLEFT", w, "TOPLEFT", INSET, -topOffset - (i - 1) * ROW_HEIGHT)
-				r:SetPoint("TOPRIGHT", w, "TOPRIGHT", -INSET, -topOffset - (i - 1) * ROW_HEIGHT)
+				row:SetPoint(up and "BOTTOMLEFT" or "TOPLEFT", w, up and "BOTTOMLEFT" or "TOPLEFT", px, up and (FRAME_PADDING + line * cellH) or (-topOffset - line * cellH))
 			end
-			r.icon:SetSize(ICON_SIZE, ICON_SIZE)
-			r.icon:ClearAllPoints()
-			r.icon:SetPoint("LEFT", r, "LEFT", 8 + leftExtra, 0)
-			r.count:SetWidth(0)
-			r.count:ClearAllPoints()
-			r.count:SetPoint(pos.anchor, r.icon, pos.relPoint, pos.x, pos.y)
-			r.count:SetJustifyH(pos.justify)
-			PlaceGained(r, "RIGHT", r, "RIGHT", -8, 0, pillW)
-			r:Show()
+			row.icon:SetSize(SLOT_ICON, SLOT_ICON)
+			row.icon:ClearAllPoints()
+			row.icon:SetPoint("TOPLEFT", row, "TOPLEFT", math.floor((cellW - iconCell) / 2) + leftExtra, -4)
+			row.count:SetWidth(0)
+			row.count:ClearAllPoints()
+			row.count:SetPoint(pos.anchor, row.icon, pos.relPoint, pos.x, pos.y)
+			row.count:SetJustifyH(pos.justify)
+			PlaceGained(row, "TOP", row, "TOP", 0, -(4 + SLOT_ICON + 3), pillW)
+			row:Show()
 		end
-		width = math.max(120, 8 + leftExtra + ICON_SIZE + rightExtra + 8 + (anyGained and (12 + pillW) or 0))
-		height = topOffset + #entries * ROW_HEIGHT + FRAME_PADDING
+		width = 8 + cols * cellW
+		height = topOffset + math.ceil(#entries / perRow) * cellH + FRAME_PADDING
 	else
 		local colW = anyGained and (pillW + 8) or 0
 		local countRight = 8 + colW
@@ -352,12 +365,12 @@ function S.harvester(host, c)
 				headers = headers + 1
 				local h = w.headers[headers]
 				if not h then h = MakeHeader(w); w.headers[headers] = h end
-				local t = st.TONES[st.GROUP_TONE[e.group]]
+				local t = st.GroupTone(e.group)
 				Font(h.label, fpath, st.fontSize)
 				Font(h.sum, fpath, st.fontSize)
 				h.label:SetText(L(st.GROUP_LABEL[e.group]))
 				h.label:SetTextColor(t.fg[1], t.fg[2], t.fg[3])
-				h.pill:SetColorTexture(t.bg[1], t.bg[2], t.bg[3], 1)
+				SexyEditModeUI.Style:Pill(h.pill, t)
 				h.pill:SetWidth(h.label:GetStringWidth() + 18)
 				h.sum:SetText(sums[e.group])
 				h.sum:SetShown(st.sums)
@@ -399,6 +412,8 @@ function S.harvester(host, c)
 		height = topOffset + offset + footer
 	end
 
+	width = math.max(width, st.width or 160)   -- eingestellte Breite
+
 	-- Titel und Badge müssen ins Band passen
 	if not st.hideTitle then
 		local need = 10 + w.title:GetStringWidth() + 12
@@ -414,6 +429,7 @@ function S.harvester(host, c)
 		{ name = L("title"), x = 0, y = 0, w = width, h = height, jump = "_pos" },
 		{ name = L("windowOpacity"), x = 0, y = 0, w = 4, h = height, jump = L("windowOpacity") },
 		{ name = L("windowOpacity"), x = width - 4, y = 0, w = 4, h = height, jump = L("windowOpacity") },
+		{ name = L("windowWidth"), x = 0, y = 0, w = 4, h = height, jump = L("windowWidth") },
 		{ name = L("listLayout"), x = 0, y = top, w = width, h = math.max(8, height - top), jump = L("listLayout"), also = { L("growthDirection"), L("groupSums"), L("showReset") } },   -- Summen und Reset-Knopf gibt es nur in "Mit Namen"
 		{ name = L("hideTitle"), x = 0, y = 0, w = width, h = top, jump = L("hideTitle"), also = { L("font"), L("fontSize") } },
 	}
@@ -481,4 +497,24 @@ function S.harvester(host, c)
 	end
 
 	return { w = width, h = height, parts = parts }
+end
+
+-- Bild einer Listenansicht in der Kachel der Ersteinrichtung: das echte Beispielfenster in dieser Ansicht (value = Nummer der Ansicht),
+-- so verkleinert, dass es hineinpasst; es ändert nichts an der gewählten Ansicht
+function S.layoutPreview(fr, value)
+	if not fr.host then
+		fr.host = CreateFrame("Frame", nil, fr)
+		fr.host:SetSize(1, 1)
+		fr.cache = {}
+	end
+	local res = S.harvester(fr.host, fr.cache, value)
+	if type(res) == "table" and res.w and res.h and res.w > 0 and res.h > 0 then
+		fr.host:SetSize(res.w, res.h)
+		local pw, ph = fr:GetWidth(), fr:GetHeight()
+		local fit = math.min(1, (pw - 24) / res.w, (ph - 24) / res.h)
+		local sc = math.min(1, (pw - 24) / res.w, math.max(fit, 0.5))
+		fr.host:SetScale(math.max(0.2, sc))
+		fr.host:ClearAllPoints()
+		if res.h * sc > ph - 8 then fr.host:SetPoint("TOP", fr, "TOP", 0, -10) else fr.host:SetPoint("CENTER", fr, "CENTER", 0, 0) end
+	end
 end

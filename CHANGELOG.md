@@ -1,7 +1,24 @@
 # Changelog
 
 ## 1.0.8
-
+- The window lies on the frame strata HIGH, above the unit and action bars of other addons (MEDIUM, e.g. Daylight UI).
+- Fix: the "Reset session" button was still empty at the first login of the day. Its label now uses a font object (like the buttons of SexyLoot, which had the same problem) instead of a font path, and font, color and text are set again when the button is shown, once right after loading and 2 and 6 seconds after logging in.
+- View "Compact" reworked (window and preview): a grid of icons that wraps after N icons (new setting "Icons per row (Compact)", default 4, 1 to 8); the count sits on the icon (bottom right by default; before: centered on the icon, hardly readable) and the "+N" label right below it. A saved "Count position" stays as it is.
+- First-time setup (SexyEditMode, `/sem setup SexyHarvester`; opens once after the update): three tiles show the list in its three views (compact grid / row / grouped) as the real window, the chosen one has the gold frame; below, six small tiles switch the categories (herbs, ore, leather, cloth, cooking & fish, enchanting) on and off. Needs the new SexyEditMode.
+- No lines between the items any more (also in the preview).
+- The badge in the title band ("+N session") is colored (a strong green like the counters of the rows) with plain white, easy to read text, also in the preview.
+- Every category has its own color (herbs green, ore blue, leather orange, cloth pink, cooking & fish red, enchanting violet); before several shared a tone of the palette.
+- Fix: the text of the "Reset session" button was empty after logging in (a font change the client rejected left the label without a font). The old font is kept then, the label is set again after each font change and the fonts are applied once more when you enter the world.
+- New setting "Horizontal anchor" (Window page, section view): left anchored (the left edge stays, the window grows to the right, as before) or right anchored (the right edge stays, the window grows to the left when it gets wider). The right edge is remembered when you move the window in the Edit Mode.
+- The window width is a setting now ("Window width (minimum)", 100 to 400, in the Window page, section size) and the default is wider (160 instead of about 120 to 130), so the window no longer jumps wider as soon as a count reaches 100. It still grows when the content needs more room.
+- The settings have a new group "General" on the left with the pages "Window" (look and position, as before) and "Categories" (the checkboxes). Every category (herbs, ore, leather, cloth, cooking & fish, enchanting) can be switched off there: its items are no longer counted or shown. Switching a category back on does not count its stock as newly gathered.
+- New groups "Cooking & Fish" (trade goods, subclass 8: meat, fish and other cooking ingredients) and "Enchanting" (subclass 12: dusts, essences, shards) are tracked like herbs, ore, leather and cloth. They are recognized by the item class numbers, so any language works. Existing counts of other items are unchanged.
+- New command `/sh item <link|ID|name>`: shows itemID, classID, subClassID, type, subType, equip slot, the group the addon assigns and whether it counts as a gathering material (shift-click an item into the chat line to insert its link; without an argument it uses the item on the cursor or in the tooltip under the mouse).
+- Badges and pills (also the badge in the title band) have a light black 1 px outline.
+- The window title has a black outline.
+- A style without a valid font path no longer aborts the font update of the window (it raised an error on every refresh).
+- With "Adopt Daylight UI" (SexyEditMode, shared style) the window gets Daylight UI's window shell and colors (title band, surfaces, accent).
+- Default opacity of all windows is now 100 % (before 96 %); the opacity sliders stay. Saved values are kept; the settings dialog, the ledgers and the title bands are opaque by default too. The window fill is now a solid texture: the tooltip texture used before was translucent even at 100 %.
 - Settings ordered like in all Sexy addons: "Look" with the sections Content, Size and spacing, Font, Colors and borders (opacity, cards and icon border moved there, the count position next to "Hide count"). In the preview, parts now also light up for the other settings they belong to (count: count position, hide count, font, font size; growth direction on the list; name and title for the font), and the item name in the view "With names" is a part of its own.
 - Shared style: the font size is no longer taken from it; "Font size" stays the own setting (visible with the shared style too). The style still sets the fonts and the size of the title.
 - View "With names": 4 px free space between the category label (group row) and its items, in the window and in the preview.

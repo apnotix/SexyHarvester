@@ -72,6 +72,10 @@ Mit dem Haken **„Gemeinsamen Stil nutzen (SexyEditMode)“** oben in der Darst
 
 ---
 
+## 🧭 Ersteinrichtung
+
+Nach dem ersten Start öffnet sich ein Fenster: drei Kacheln zeigen die Liste in ihren Ansichten (Kompakt, Reihe, Gruppiert), darunter schaltest du die Kategorien ein und aus. Mit `/sem setup SexyHarvester` kommst du jederzeit zurück.
+
 ## 📥 Installation
 
 1. Ordner `SexyHarvester` (mit `SexyHarvester.toc` direkt darin) in dein `Interface/AddOns`-Verzeichnis (Forever oder Retail) kopieren.
@@ -85,6 +89,7 @@ Mit dem Haken **„Gemeinsamen Stil nutzen (SexyEditMode)“** oben in der Darst
 | `/sh` | Befehlsliste |
 | `/sh reset` | Session-Zähler (`+N`) zurücksetzen |
 | `/sh debug` | Rohdaten der Taschen und Fensterzustand in den Chat ausgeben |
+| `/sh item <Link\|ID\|Name>` | Klasse, Unterklasse und Untertyp eines Gegenstands zeigen (Link per Umschalt-Klick einfügen) |
 
 Langform: `/sexyharvester`
 
