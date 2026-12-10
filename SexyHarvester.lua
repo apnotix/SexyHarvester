@@ -321,7 +321,8 @@ local PILL_MIN = 34          -- Mindestbreite des Session-Etiketts
 -- Vertex-Farbe. Nur der Quest-Look-Rahmen (Tooltip-Rand wie in SexyQuestHelper) nutzt
 -- BackdropTemplate; fehlt es, bleibt der Rahmen eine flache Linie.
 local frame = CreateFrame("Frame", "SexyHarvesterFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-frame:SetFrameStrata("HIGH")   -- über den Einheiten- und Aktionsleisten anderer Addons (MEDIUM, z. B. Daylight UI)
+frame:SetFrameStrata("MEDIUM")   -- wie Daylight UI auf MEDIUM, aber mit hohem Frame-Level darüber (sonst läge es hinter dessen Einheiten- und Aktionsleisten)
+frame:SetFrameLevel(100)
 frame:SetSize(FRAME_WIDTH, HEADER_HEIGHT + FRAME_PADDING * 2)
 frame:SetPoint("CENTER", UIParent, "CENTER", 300, 0)
 -- Verschieben im Edit Mode, Größe und Sichtbarkeit übernimmt SexyEditMode-1.0

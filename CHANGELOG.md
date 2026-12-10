@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.0.8
-- The window lies on the frame strata HIGH, above the unit and action bars of other addons (MEDIUM, e.g. Daylight UI).
+- The window lies on the frame strata MEDIUM like Daylight UI, with a high frame level (100) so it is above the unit and action bars.
 - Fix: the "Reset session" button was still empty at the first login of the day. Its label now uses a font object (like the buttons of SexyLoot, which had the same problem) instead of a font path, and font, color and text are set again when the button is shown, once right after loading and 2 and 6 seconds after logging in.
 - View "Compact" reworked (window and preview): a grid of icons that wraps after N icons (new setting "Icons per row (Compact)", default 4, 1 to 8); the count sits on the icon (bottom right by default; before: centered on the icon, hardly readable) and the "+N" label right below it. A saved "Count position" stays as it is.
 - First-time setup (SexyEditMode, `/sem setup SexyHarvester`; opens once after the update): three tiles show the list in its three views (compact grid / row / grouped) as the real window, the chosen one has the gold frame; below, six small tiles switch the categories (herbs, ore, leather, cloth, cooking & fish, enchanting) on and off. Needs the new SexyEditMode.
