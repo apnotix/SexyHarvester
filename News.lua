@@ -5,6 +5,12 @@ if not (SEM and SEM.RegisterNews) then return end
 
 SEM:RegisterNews("SexyHarvester", {
 	color = { 0.43, 0.94, 0.54 },
+	{ v = "1.0.12",
+		{ "Reset-Knopf", "Der Knopf Session zurücksetzen bleibt auch beim ersten Login des Tages beschriftet (Schriftobjekt statt Dateipfad).",
+		  "Reset button", "The Reset session button keeps its label at the first login of the day (font object instead of a file path)." },
+		{ "Nicht mehr verdeckt", "Das Fenster liegt wie bei Daylight UI auf MEDIUM mit hohem Frame-Level und nicht mehr hinter den Gruppen- und Aktionsleisten.",
+		  "No longer covered", "The window lies on MEDIUM like Daylight UI with a high frame level and no longer behind the group and action bars." },
+	},
 	{ v = "1.0.8",
 		{ "Ersteinrichtung", "Beim ersten Start öffnet sich ein Fenster: drei Kacheln zeigen die Liste in ihren Ansichten, darunter schaltest du die Kategorien ein und aus. Mit /sem setup SexyHarvester öffnest du es wieder.",
 		  "First-time setup", "At the first start a window opens: three tiles show the list in its views, below you switch the categories on and off. /sem setup SexyHarvester opens it again." },
