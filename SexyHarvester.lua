@@ -575,12 +575,12 @@ if SexyEditModeUI.Style and SexyEditModeUI.Style.Outline then SexyEditModeUI.Sty
 local badgeText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 badgeText:SetPoint("CENTER", badgeBg, "CENTER")
 
--- Das Badge zeigt die gesammelte Menge: farbig (kräftiges Grün des Tons "ok", wie die Zähler der Zeilen) mit einfarbig weißer Schrift, gut lesbar
+-- Das Badge zeigt die gesammelte Menge als Etikett im Ton "ok" (wie die Zähler der Zeilen): Fläche im Ton, Schrift in der Tonfarbe;
+-- das Theme zeichnet es (im Theme Stars mit feinem Rand in der Tonfarbe)
 local function PaintBadge(bg, fs)
-    local c = TONES.ok.fg
-    bg:SetColorTexture(c[1] * 0.45, c[2] * 0.45, c[3] * 0.45, 1)
-    if SexyEditModeUI.Style.Outline then SexyEditModeUI.Style:Outline(bg) end
-    fs:SetTextColor(1, 1, 1)
+    local t = TONES.ok
+    SexyEditModeUI.Style:Pill(bg, t)
+    fs:SetTextColor(t.fg[1], t.fg[2], t.fg[3])
 end
 PaintBadge(badgeBg, badgeText)
 

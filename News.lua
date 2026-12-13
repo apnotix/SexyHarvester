@@ -5,6 +5,10 @@ if not (SEM and SEM.RegisterNews) then return end
 
 SEM:RegisterNews("SexyHarvester", {
 	color = { 0.43, 0.94, 0.54 },
+	{ v = "1.0.13",
+		{ "Badge im Theme-Look", "Das Badge im Kopf („+35 Session“) ist ein Etikett im Ton Grün, vom Theme gezeichnet: im Theme Stars mit feinem Rand in seiner Farbe, Schrift in der Tonfarbe.",
+		  "Badge in the theme look", "The badge in the head (\"+35 Session\") is a label in the green tone drawn by the theme: in the Stars theme with a fine border in its colour, text in the tone colour." },
+	},
 	{ v = "1.0.12",
 		{ "Reset-Knopf", "Der Knopf Session zurücksetzen bleibt auch beim ersten Login des Tages beschriftet (Schriftobjekt statt Dateipfad).",
 		  "Reset button", "The Reset session button keeps its label at the first login of the day (font object instead of a file path)." },

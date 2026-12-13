@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0.8
+- The badge in the title band ("+35 Session") is a label in the tone "ok" drawn by the theme (surface in the tone, text in the tone colour; in the Stars theme with a fine border in the tone colour) instead of a green box with white text
 - The window lies on the frame strata MEDIUM like Daylight UI, with a high frame level (100) so it is above the unit and action bars.
 - Fix: the "Reset session" button was still empty at the first login of the day. Its label now uses a font object (like the buttons of SexyLoot, which had the same problem) instead of a font path, and font, color and text are set again when the button is shown, once right after loading and 2 and 6 seconds after logging in.
 - View "Compact" reworked (window and preview): a grid of icons that wraps after N icons (new setting "Icons per row (Compact)", default 4, 1 to 8); the count sits on the icon (bottom right by default; before: centered on the icon, hardly readable) and the "+N" label right below it. A saved "Count position" stays as it is.
