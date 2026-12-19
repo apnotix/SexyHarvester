@@ -468,7 +468,8 @@ local function ApplyFrameBorder()
     end
     if ApplyInset then ApplyInset() end
 
-    if quest or style.id == "none" then
+    -- Mit der Hülle von Daylight UI (skinned) zeichnet sie den Rand: der eigene (flache Linien) entfällt, sonst steht ein zweiter Rahmen darum
+    if skinned or quest or style.id == "none" then
         for _, tex in ipairs(border) do tex:Hide() end
         return
     end

@@ -206,6 +206,12 @@ function S.harvester(host, c, layoutIndex)
 	local bg, edge = st.bg or { 0.08, 0.065, 0.05 }, st.edge or { 0.42, 0.34, 0.15, 1 }
 	w.bg:SetColorTexture(bg[1], bg[2], bg[3], st.opacity)
 	if w.SetBackdropBorderColor then w:SetBackdropBorderColor(edge[1], edge[2], edge[3], edge[4] or 1) end
+	-- Daylight UI übernehmen: die Hülle zeichnet Fläche und Rand, wie im echten Fenster (die Vorschau zeigte sonst einen zweiten Rahmen)
+	do
+		local SEMx = LibStub and LibStub("SexyEditMode-1.0", true)
+		local skinned = SEMx and SEMx.Style and SEMx.Style:Window(w, SEMx.StyleOn and SEMx:StyleOn("SexyHarvester") or false)
+		w.bg:SetAlpha(skinned and 0 or 1)
+	end
 	w.title:SetText(L("title"))
 	w.reset.text:SetText(L("resetButton"))
 	w.title:SetShown(not st.hideTitle)
