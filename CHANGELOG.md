@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0.8
+- Console commands: `/sh hide`, `/sh show`, `/sh toggle` and `/sh list` hide, show or list the windows of the addon; add a window name (or part of it) to address a single window. Needs the new SexyEditMode.
 - Fix: with the Daylight UI theme the window had a second frame around it (the own border lines stayed next to the border of the Daylight UI shell). They are hidden now when the shell draws the border; the preview in the settings follows.
 - The badge in the title band ("+35 Session") is a label in the tone "ok" drawn by the theme (surface in the tone, text in the tone colour; in the Stars theme with a fine border in the tone colour) instead of a green box with white text
 - The window lies on the frame strata MEDIUM like Daylight UI, with a high frame level (100) so it is above the unit and action bars.

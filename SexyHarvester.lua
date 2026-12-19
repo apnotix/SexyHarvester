@@ -1589,6 +1589,9 @@ end
 SlashCmdList["SEXYHARVESTER"] = function(msg)
     local raw = strtrim(msg or "")
     msg = string.lower(raw)
+    -- hide | show | toggle | list [Fenster]: Fenster ein-/ausblenden (gemeinsam in SexyEditMode)
+    local SEM = LibStub and LibStub("SexyEditMode-1.0", true)
+    if SEM and SEM.SlashWindows and SEM:SlashWindows("SexyHarvester", raw) then return end
     if msg == "item" or msg:sub(1, 5) == "item " then
         PrintItemInfo(strtrim(raw:sub(5)))
     elseif msg == "reset" then
