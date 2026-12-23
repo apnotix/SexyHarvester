@@ -25,7 +25,7 @@ The window appears by itself as soon as your bags hold gathering materials.
 - 🔢 **Count** per material, from all bags including the reagent bag.
 - ➕ **Session counter:** a green `+N` shows how much you picked up since login. The title band shows the total as a badge.
 - 🖱️ **Tooltip:** hover an icon to see the normal item tooltip.
-- 🔄 **Reset** with `/sh reset` or the button in the window.
+- 🔄 **Reset** with `/sh reset` or Shift+right click on a session counter.
 
 ### 🪟 Three views
 The **Icon layout** option switches between them:

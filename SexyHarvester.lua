@@ -79,7 +79,6 @@ local STRINGS = {
     sectionGroups   = { de = "Kategorien",                en = "Categories" },
     groupOther      = { de = "Sonstiges",                  en = "Other" },
     session         = { de = "Session",                    en = "Session" },
-    resetButton     = { de = "Session zurücksetzen",       en = "Reset session" },
     sectionView     = { de = "Inhalt",                     en = "Content" },
     sectionLook     = { de = "Darstellung",                en = "Look" },
     sectionText     = { de = "Schrift",                    en = "Font" },
@@ -91,7 +90,6 @@ local STRINGS = {
     rowCards        = { de = "Zeilen als Karten",          en = "Rows as Cards" },
     showTotal       = { de = "Summe im Titel zeigen",      en = "Show Total in Title" },
     groupSums       = { de = "Summen der Gruppen zeigen",  en = "Show Group Totals" },
-    showReset       = { de = "Reset-Knopf zeigen",         en = "Show Reset Button" },
     itemArg         = { de = "Link, ID oder Name",         en = "link, ID or name" },
     itemUnknown     = { de = "Gegenstand %s ist (noch) nicht im Client-Cache.", en = "Item %s is not in the client cache (yet)." },
     helpItem        = { de = "/sh item <Link|ID|Name> - Klasse, Unterklasse und Untertyp eines Gegenstands zeigen", en = "/sh item <link|ID|name> - show class, subclass and subtype of an item" },
@@ -116,6 +114,7 @@ local STRINGS = {
     growthRight     = { de = "Nach rechts",                 en = "Rightward" },
     growthLeft      = { de = "Nach links",                  en = "Leftward" },
 
+    resetHint       = { de = "Umschalt+Rechtsklick: Session-Zähler zurücksetzen", en = "Shift+right click: reset the session counter" },
     resetConfirm    = { de = "Session-Zähler zurückgesetzt.", en = "Session counter reset." },
     helpHeader      = { de = "Befehle:",                    en = "Commands:" },
     helpReset       = { de = "/sh reset - Session-Zähler zurücksetzen", en = "/sh reset - reset the session counter" },
@@ -312,7 +311,6 @@ local GROUP_ROW_H = 28       -- Item-Zeile mit Namen
 local GROUP_HEADER_H = 22    -- Gruppenzeile (Beruf)
 local GROUP_HEADER_GAP = 4   -- Abstand zwischen Gruppenzeile (Etikett) und ihren Items
 local SLOT_ICON = 28         -- Icon in der Ansicht "Als Reihe"
-local FOOTER_H = 46          -- Fußleiste mit Reset-Knopf (nur "Mit Namen")
 local PILL_MIN = 34          -- Mindestbreite des Session-Etiketts
 
 
@@ -585,11 +583,36 @@ local function PaintBadge(bg, fs)
 end
 PaintBadge(badgeBg, badgeText)
 
+-- Umschalt+Rechtsklick auf einen Session-Zähler (Badge oder "+N" einer Zeile) setzt die Session zurück
+local ResetSession   -- weiter unten definiert
+local function SessionHit(parent, anchor)
+    local hit = CreateFrame("Frame", nil, parent)
+    hit:SetAllPoints(anchor)
+    hit:SetFrameLevel(parent:GetFrameLevel() + 5)
+    hit:EnableMouse(true)
+    hit:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L("resetHint"), 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    hit:SetScript("OnMouseUp", function(_, button)
+        if button == "RightButton" and IsShiftKeyDown() then
+            GameTooltip:Hide()
+            ResetSession()
+        end
+    end)
+    hit:Hide()
+    return hit
+end
+local badgeHit = SessionHit(frame, badgeBg)
+
 -- Badge im Band, "" blendet es aus
 local function SetBadge(text)
     local show = text ~= nil and text ~= ""
     badgeBg:SetShown(show)
     badgeText:SetShown(show)
+    badgeHit:SetShown(show)
     if show then
         badgeText:SetText(text)
         badgeBg:SetWidth(badgeText:GetStringWidth() + 18)
@@ -651,9 +674,7 @@ local function ApplyCountPosition(row)
     row.count:SetJustifyH(pos.justify)
 end
 
--- Gruppenzeile und Reset-Knopf der Ansicht "Mit Namen" (der Knopf wird nach RenderRows
--- erzeugt, ApplyFont kennt ihn deshalb schon vorab)
-local resetButton
+-- Gruppenzeilen der Ansicht "Mit Namen"
 local headerPool = {}
 
 -- Wendet die aktuell gewählte Schriftart (siehe FONTS) und Schriftgröße
@@ -662,7 +683,7 @@ local headerPool = {}
 -- nur Pfad und Größe werden überschrieben. Der Titel nutzt, falls vorhanden, die
 -- Titelschrift (Marcellus).
 -- SetFont, das die bisherige Schrift behält, wenn der Client die neue ablehnt (Pfad unbekannt, Flags nil): ein abgelehntes SetFont ließ den
--- Text des Reset-Knopfs beim Einloggen leer
+-- Text beim Einloggen leer
 local function SetFontKeep(fs, path, size, flags)
     local oldPath, oldSize, oldFlags = fs:GetFont()
     local ok = fs:SetFont(path, size, flags or "")
@@ -677,12 +698,6 @@ local function ApplyFont(row)
     title:SetFont(font.titlePath or font.path, font.titleSize or fontSize + 3, "OUTLINE")
     local _, _, badgeFlags = badgeText:GetFont()
     badgeText:SetFont(font.path, fontSize, badgeFlags)
-    if resetButton then
-        -- Schriftobjekt statt SetFont mit Dateipfad am Text: nach frischem Login blieb der Knopf sonst leer (wie bei SexyLoot, siehe ns.Button)
-        if SexyHarvesterButton:SetFont(font.path, fontSize, "") == false then SexyHarvesterButton:SetFont(STANDARD_TEXT_FONT, fontSize, "") end
-        resetButton.text:SetFontObject(SexyHarvesterButton)
-        resetButton.text:SetText(L("resetButton"))
-    end
     for _, h in ipairs(headerPool) do
         for _, fs in ipairs({ h.label, h.sum }) do
             local _, _, flags = fs:GetFont()
@@ -733,6 +748,7 @@ local function CreateRow(index)
     local gained = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     gained:SetTextColor(TONES.ok.fg[1], TONES.ok.fg[2], TONES.ok.fg[3])
     row.gained = gained
+    row.gainedHit = SessionHit(row, row.gainedBg)
 
     -- Name (nur in der Ansicht "Mit Namen")
     local name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -922,6 +938,7 @@ local function RenderRows()
         row.gained:SetText(showGained and ("+" .. gained) or "")
         row.gained:SetShown(showGained and true or false)
         row.gainedBg:SetShown(showGained and true or false)
+        row.gainedHit:SetShown(showGained and true or false)
         if showGained then
             anyGained = true
             maxGainW = math.max(maxGainW, row.gained:GetStringWidth())
@@ -935,8 +952,7 @@ local function RenderRows()
     for i = #entries + 1, #rowPool do
         rowPool[i]:Hide()
     end
-    resetButton:SetShown(grouped and #entries > 0 and opt.reset ~= false)
-    local footer = (opt.reset ~= false) and FOOTER_H or FRAME_PADDING
+    local footer = FRAME_PADDING
 
     if #entries == 0 then
         frame:Hide()
@@ -1078,82 +1094,13 @@ local function RenderRows()
     frame:Show()
 end
 
--- Session-Zähler zurücksetzen (Knopf in der Ansicht "Mit Namen" und /sh reset)
-local function ResetSession()
+-- Session-Zähler zurücksetzen (Umschalt+Rechtsklick auf einen Zähler und /sh reset)
+function ResetSession()
     wipe(sessionGained)
     RenderRows()
     print("|cff1eff00SexyHarvester|r: " .. L("resetConfirm"))
 end
 
-CreateFont("SexyHarvesterButton")
-SexyHarvesterButton:SetFont(STANDARD_TEXT_FONT, 12, "")
-SexyHarvesterButton:SetShadowColor(0, 0, 0, 1)
-SexyHarvesterButton:SetShadowOffset(1, -1)
-resetButton = CreateFrame("Button", nil, frame)
-resetButton:SetHeight(28)
-resetButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", FRAME_PADDING, 8)
-resetButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -FRAME_PADDING, 8)
-resetButton:RegisterForClicks("LeftButtonUp")
-resetButton.bg = resetButton:CreateTexture(nil, "BACKGROUND")
-resetButton.bg:SetAllPoints()
-resetButton.bg:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)   -- Farbe des Titelbands, wie im Einstellungsfenster (SexyEditMode)
-resetButton.hl = resetButton:CreateTexture(nil, "HIGHLIGHT")
-resetButton.hl:SetAllPoints()
-resetButton.hl:SetColorTexture(1, 1, 1, 0.12)
-resetButton.text = resetButton:CreateFontString(nil, "OVERLAY")
-resetButton.text:SetFontObject(SexyHarvesterButton)
-resetButton.text:SetDrawLayer("OVERLAY", 7)   -- ganz oben, über Rand und Fläche
-resetButton.text:SetAllPoints()
-resetButton.text:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3])
--- Fußleiste hinter dem Knopf (dunkle Fläche mit Linie darüber; auf der untersten Schicht, damit auch die Schichten des Daylight-Knopfs darüber liegen) und Rand um den Knopf; Teile des Knopfs, damit sie mit ihm verschwinden
-do
-    local strip = resetButton:CreateTexture(nil, "BACKGROUND", nil, -8)
-    strip:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
-    strip:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 3, 3)
-    strip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -3, 3)
-    strip:SetHeight(FOOTER_H - 3)
-    local line = resetButton:CreateTexture(nil, "BACKGROUND", nil, -8)
-    line:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
-    line:SetPoint("BOTTOMLEFT", strip, "TOPLEFT")
-    line:SetPoint("BOTTOMRIGHT", strip, "TOPRIGHT")
-    line:SetHeight(1)
-    -- dünner Rand, immer genau ein Bildschirmpixel stark (unabhängig von der Fenstergröße), damit Vorschau und Fenster gleich aussehen
-    local edges = {}
-    for i, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
-        { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
-        local t = resetButton:CreateTexture(nil, "BORDER")
-        t:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
-        t:SetPoint(e[1])
-        t:SetPoint(e[2])
-        edges[i] = { tex = t, horizontal = e[3] }
-        resetButton.boxEdges = resetButton.boxEdges or {}
-        resetButton.boxEdges[i] = t
-    end
-    local function Pixel()
-        local px = 1 / math.max(0.2, resetButton:GetEffectiveScale())
-        for _, e in ipairs(edges) do
-            if e.horizontal then e.tex:SetHeight(px) else e.tex:SetWidth(px) end
-        end
-    end
-    Pixel()
-    resetButton:HookScript("OnShow", Pixel)
-end
-resetButton.text:SetText(L("resetButton"))
-SEM.Style:Button(resetButton)
--- Nach frischem Login blieb der Text mitunter unsichtbar: beim Einblenden und einmal verzögert Schrift, Farbe und Text neu setzen (wie ns.Button in SexyLoot)
-function resetButton.RefreshText()
-    local t = resetButton.text
-    t:SetFontObject(SexyHarvesterButton)
-    t:SetDrawLayer("OVERLAY", 7)
-    t:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 1)
-    t:SetAlpha(1)
-    t:SetText("")
-    t:SetText(L("resetButton"))
-end
-resetButton:HookScript("OnShow", resetButton.RefreshText)
-C_Timer.After(0, resetButton.RefreshText)
-resetButton:SetScript("OnClick", ResetSession)
-resetButton:Hide()
 ApplyFont()
 
 ------------------------------------------------------------------------------
@@ -1338,7 +1285,7 @@ _G.SexyHarvesterAPI = {
             bg = s and s.bg or { 0.08, 0.065, 0.05 }, edge = s and s.borderColor or { 0.42, 0.34, 0.15, 1 },
             hideTitle = hideTitle, hideCount = hideCount, hideGained = hideGained,
             width = opt.width or DEFAULT_WIDTH, perRow = opt.perRow or 4, iconSize = ICON_SIZE, slotIcon = SLOT_ICON, rowHeight = ROW_HEIGHT, groupRowH = GROUP_ROW_H, opacity = s and s.opacity or opt.opacity or 1,
-            cards = opt.cards ~= false, total = opt.total ~= false, sums = opt.sums ~= false, reset = opt.reset ~= false,
+            cards = opt.cards ~= false, total = opt.total ~= false, sums = opt.sums ~= false,
         }
     end,
 }
@@ -1383,8 +1330,6 @@ local function BuildSettings()
             set = function(v) SetHidden("hideGained", v) end },
         { type = "check", name = L("groupSums"), get = function() return opt.sums ~= false end,
             set = function(v) SetOpt("sums", v and true or false) end },
-        { type = "check", name = L("showReset"), get = function() return opt.reset ~= false end,
-            set = function(v) SetOpt("reset", v and true or false) end },
         { type = "divider", name = L("sectionSize") },
         { type = "slider", name = L("iconSize"), min = 16, max = 40, step = 1,
             get = function() return opt.iconSize or 22 end, set = function(v) SetOpt("iconSize", v) end },
@@ -1522,10 +1467,10 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
             SexyHarvesterDB.session = nil
         end
     elseif event == "PLAYER_ENTERING_WORLD" then
-        ApplyFont()   -- Schriften sind jetzt sicher geladen (Reset-Knopf-Text)
+        ApplyFont()   -- Schriften sind jetzt sicher geladen
         -- Schriften können beim ersten Einloggen des Tages erst später bereit sein; ein SetFont mit demselben Pfad tut dann nichts, darum erst
         -- die Spielschrift setzen und dann die gewählte neu (erzwingt das Laden)
-        local function Refont() ApplyFont(); resetButton.RefreshText() end
+        local function Refont() ApplyFont() end
         C_Timer.After(2, Refont)
         C_Timer.After(6, Refont)
         if not sessionChecked then

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The "Reset session" button (view with names) and its setting are gone. Shift + right click on a session counter (the badge in the head or the "+N" of a row) resets the session, in every view; `/sh reset` still works.
+
 ## 1.0.8
 - Console commands: `/sh hide`, `/sh show`, `/sh toggle` and `/sh list` hide, show or list the windows of the addon; add a window name (or part of it) to address a single window. Needs the new SexyEditMode.
 - Fix: with the Daylight UI theme the window had a second frame around it (the own border lines stayed next to the border of the Daylight UI shell). They are hidden now when the shell draws the border; the preview in the settings follows.
