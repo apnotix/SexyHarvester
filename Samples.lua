@@ -8,7 +8,7 @@ local S = {}
 SexyHarvesterSamples = S
 
 local ROW_HEIGHT, ICON_SIZE, FRAME_PADDING, HEADER_HEIGHT = 30, 22, 8, 30
-local GROUP_ROW_H, GROUP_HEADER_H, SLOT_ICON, FOOTER_H, PILL_MIN = 28, 22, 28, 46, 34
+local GROUP_ROW_H, GROUP_HEADER_H, SLOT_ICON, PILL_MIN = 28, 22, 28, 34
 local GROUP_HEADER_GAP = 4   -- wie im Fenster: frei zwischen Gruppenzeile und ihren Items
 local INSET = 3   -- Quest-Look: Tooltip-Rand
 local STEP, CYCLE = 2.4, 24   -- Sekunden bis zur nächsten Aufnahme, dann beginnt der Ablauf von vorn
@@ -108,52 +108,6 @@ local function Create(host, c)
 	w.badgeText:SetTextColor(0.78, 0.73, 0.64)
 	w.rows, w.headers = {}, {}
 
-	-- Reset-Knopf der Ansicht "Gruppiert" (nur Abbild)
-	w.reset = CreateFrame("Frame", nil, w)
-	w.reset:SetHeight(28)
-	w.reset:SetPoint("BOTTOMLEFT", w, "BOTTOMLEFT", FRAME_PADDING, 8)
-	w.reset:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", -FRAME_PADDING, 8)
-	w.reset.bg = w.reset:CreateTexture(nil, "BACKGROUND")
-	w.reset.bg:SetAllPoints()
-	w.reset.bg:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
-	w.reset.text = w.reset:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	w.reset.text:SetAllPoints()
-	w.reset.text:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3])
-	-- Fußleiste und Rand wie im echten Fenster
-	do
-		local strip = w.reset:CreateTexture(nil, "BACKGROUND", nil, -8)
-		strip:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
-		strip:SetPoint("BOTTOMLEFT", w, "BOTTOMLEFT", 3, 3)
-		strip:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", -3, 3)
-		strip:SetHeight(FOOTER_H - 3)
-		local line = w.reset:CreateTexture(nil, "BACKGROUND", nil, -8)
-		line:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
-		line:SetPoint("BOTTOMLEFT", strip, "TOPLEFT")
-		line:SetPoint("BOTTOMRIGHT", strip, "TOPRIGHT")
-		line:SetHeight(1)
-		-- dünner Rand, immer genau ein Bildschirmpixel stark (unabhängig von der Fenstergröße), damit Vorschau und Fenster gleich aussehen
-		local edges = {}
-		for i, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
-			{ "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
-			local t = w.reset:CreateTexture(nil, "BORDER")
-			t:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
-			t:SetPoint(e[1])
-			t:SetPoint(e[2])
-			edges[i] = { tex = t, horizontal = e[3] }
-			w.reset.boxEdges = w.reset.boxEdges or {}
-			w.reset.boxEdges[i] = t
-		end
-		local function Pixel()
-			local px = 1 / math.max(0.2, w.reset:GetEffectiveScale())
-			for _, e in ipairs(edges) do
-				if e.horizontal then e.tex:SetHeight(px) else e.tex:SetWidth(px) end
-			end
-		end
-		Pixel()
-		w.reset:HookScript("OnShow", Pixel)
-		if SEM and SEM.Style then SEM.Style:Button(w.reset) end   -- Daylight UI übernehmen: wie im echten Fenster
-	end
-
 	c.t0, c.step, c.k = GetTime(), GetTime(), 0
 	w:SetScript("OnUpdate", function()
 		local now = GetTime()
@@ -202,7 +156,6 @@ function S.harvester(host, c, layoutIndex)
 	-- Titel, Schrift
 	Font(w.title, st.font.titlePath or fpath, st.font.titleSize or st.fontSize + 3)
 	Font(w.badgeText, fpath, st.fontSize)
-	Font(w.reset.text, fpath, st.fontSize)
 	local bg, edge = st.bg or { 0.08, 0.065, 0.05 }, st.edge or { 0.42, 0.34, 0.15, 1 }
 	w.bg:SetColorTexture(bg[1], bg[2], bg[3], st.opacity)
 	if w.SetBackdropBorderColor then w:SetBackdropBorderColor(edge[1], edge[2], edge[3], edge[4] or 1) end
@@ -213,7 +166,6 @@ function S.harvester(host, c, layoutIndex)
 		w.bg:SetAlpha(skinned and 0 or 1)
 	end
 	w.title:SetText(L("title"))
-	w.reset.text:SetText(L("resetButton"))
 	w.title:SetShown(not st.hideTitle)
 	w.band:SetShown(not st.hideTitle)
 	local topOffset = st.hideTitle and FRAME_PADDING or (HEADER_HEIGHT + 4)
@@ -286,8 +238,7 @@ function S.harvester(host, c, layoutIndex)
 	local pillW = anyGained and math.max(PILL_MIN, maxGainW + 18) or 0
 	for i = #entries + 1, #w.rows do w.rows[i]:Hide() end
 	for _, h in ipairs(w.headers) do h:Hide() end
-	w.reset:SetShown(grouped and st.reset)
-	local footer = st.reset and FOOTER_H or FRAME_PADDING
+	local footer = FRAME_PADDING
 
 	local function PlaceGained(r, point, relTo, relPoint, x, y, width)
 		r.gainedBg:ClearAllPoints()
@@ -436,7 +387,7 @@ function S.harvester(host, c, layoutIndex)
 		{ name = L("windowOpacity"), x = 0, y = 0, w = 4, h = height, jump = L("windowOpacity") },
 		{ name = L("windowOpacity"), x = width - 4, y = 0, w = 4, h = height, jump = L("windowOpacity") },
 		{ name = L("windowWidth"), x = 0, y = 0, w = 4, h = height, jump = L("windowWidth") },
-		{ name = L("listLayout"), x = 0, y = top, w = width, h = math.max(8, height - top), jump = L("listLayout"), also = { L("growthDirection"), L("groupSums"), L("showReset") } },   -- Summen und Reset-Knopf gibt es nur in "Mit Namen"
+		{ name = L("listLayout"), x = 0, y = top, w = width, h = math.max(8, height - top), jump = L("listLayout"), also = { L("growthDirection"), L("groupSums") } },   -- Summen gibt es nur in "Mit Namen"
 		{ name = L("hideTitle"), x = 0, y = 0, w = width, h = top, jump = L("hideTitle"), also = { L("font"), L("fontSize") } },
 	}
 	-- also: weitere Einstellungen, für die der Teil beim Überfahren im Einstellungsfenster mitleuchtet
@@ -483,7 +434,7 @@ function S.harvester(host, c, layoutIndex)
 		end
 	end
 
-	-- Gruppen: Summen; Reset-Knopf
+	-- Gruppen: Summen
 	if grouped then
 		for _, h in ipairs(w.headers) do
 			if h:IsShown() and h.sum:IsShown() then
@@ -491,8 +442,6 @@ function S.harvester(host, c, layoutIndex)
 				Add(L("groupSums"), L("groupSums"), sx and sx - 2, sy and sy - 2, sw and sw + 4, sh and sh + 4, { L("font"), L("fontSize") })
 			end
 		end
-		local bx, by, bw, bh = Measure(w, w.reset)
-		Add(L("showReset"), L("showReset"), bx, by, bw, bh)
 	end
 
 	if failed and not c.retry then

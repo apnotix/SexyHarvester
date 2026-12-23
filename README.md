@@ -25,7 +25,7 @@ Das Fenster erscheint von selbst, sobald du Sammelberuf-Rohstoffe in den Taschen
 - 🔢 **Stückzahl** pro Rohstoff, aus allen Taschen samt Reagenztasche.
 - ➕ **Session-Zähler:** Ein grünes `+N` zeigt, wie viel du seit dem Login dazugesammelt hast. Im Titelband steht die gesamte Ausbeute als Badge.
 - 🖱️ **Tooltip:** Fahr über ein Icon und sieh den normalen Item-Tooltip.
-- 🔄 **Zurücksetzen** mit `/sh reset` oder dem Knopf im Fenster.
+- 🔄 **Zurücksetzen** mit `/sh reset` oder Umschalt+Rechtsklick auf einen Session-Zähler.
 
 ### 🪟 Drei Ansichten
 Die Option **Icon-Layout** schaltet um:
